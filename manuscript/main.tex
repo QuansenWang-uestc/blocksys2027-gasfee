@@ -1,0 +1,38 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\suppurl}{\url{https://github.com/QuansenWang-uestc/blocksys2027-gasfee}}
+\usepackage{microtype}
+% ---- single source of numbers: every reported value comes from numbers.tex (written by code/write_numbers.py)
+\makeatletter
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textcolor{red}{\textsf{TBD}}\fi}
+\makeatother
+\input{numbers.tex}
+
+\begin{document}
+\title{Per-State Inclusion Guarantees for Ethereum Priority Fees}
+\titlerunning{Per-State Inclusion Guarantees for Ethereum Priority Fees}
+\author{Quansen Wang\inst{1}\orcidID{0009-0001-3123-0605} \and Danyang Feng\inst{1}\orcidID{0009-0003-2039-2961} \and Pinjia Lu\inst{1}\orcidID{0009-0008-8214-5655}}
+\authorrunning{Q. Wang et al.}
+\institute{Glasgow College, University of Electronic Science and Technology of China, Chengdu, China\\ \email{\{2024190906015,2024190906023,2024190906033\}@std.uestc.edu.cn}\\ Corresponding author: Quansen Wang}
+\maketitle
+
+\input{sec_abstract.tex}
+\input{sec_intro.tex}
+\input{sec_related.tex}
+\input{sec_problem.tex}
+\input{sec_method.tex}
+\input{sec_setup.tex}
+\input{sec_results.tex}
+\input{sec_discussion.tex}
+\input{sec_conclusion.tex}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+\end{document}

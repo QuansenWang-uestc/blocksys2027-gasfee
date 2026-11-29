@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{Both state signals are needed, and the step size trades local reactivity against rare-state convergence (main setting, test split). Top: trackers per state signal, step size chosen on development data. Bottom: RCQT with each grid value of $\eta$; $^\ast$ marks the development choice. State, Short.: as in Table~\ref{tab:main} (pp). Win.: share of 300-block windows more than 10\,pp below the target (\%). Tips in gwei (Ethereum) and $10^{6}$\,wei (Base).}
+\label{tab:ablation}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l rrrr rrrr}
+\toprule
+& \multicolumn{4}{c}{Ethereum} & \multicolumn{4}{c}{Base} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+States used (number) & State & Short. & Win. & Tip & State & Short. & Win. & Tip \\
+\midrule
+None (QT) & \res{eabnonesgap} & \res{eabnoneshort} & \res{eabnonewfail} & \res{eabnonetip} & \res{babnonesgap} & \res{babnoneshort} & \res{babnonewfail} & \res{babnonetipm} \\
+Base-fee direction (3) & \res{eabdirectionsgap} & \res{eabdirectionshort} & \res{eabdirectionwfail} & \res{eabdirectiontip} & \res{babdirectionsgap} & \res{babdirectionshort} & \res{babdirectionwfail} & \res{babdirectiontipm} \\
+Tip spike (2) & \res{eabspikesgap} & \res{eabspikeshort} & \res{eabspikewfail} & \res{eabspiketip} & \res{babspikesgap} & \res{babspikeshort} & \res{babspikewfail} & \res{babspiketipm} \\
+Both (RCQT, 6) & \res{eabbothsgap} & \res{eabbothshort} & \res{eabbothwfail} & \res{eabbothtip} & \res{babbothsgap} & \res{babbothshort} & \res{babbothwfail} & \res{babbothtipm} \\
+\midrule
+RCQT, $\eta=0.005$ & \res{eetabothasgap} & \res{eetabothashort} & \res{eetabothawfail} & \res{eetabothatip} & \res{betabothasgap}$^\ast$ & \res{betabothashort} & \res{betabothawfail} & \res{betabothatipm} \\
+RCQT, $\eta=0.01$ & \res{eetabothbsgap}$^\ast$ & \res{eetabothbshort} & \res{eetabothbwfail} & \res{eetabothbtip} & \res{betabothbsgap} & \res{betabothbshort} & \res{betabothbwfail} & \res{betabothbtipm} \\
+RCQT, $\eta=0.02$ & \res{eetabothcsgap} & \res{eetabothcshort} & \res{eetabothcwfail} & \res{eetabothctip} & \res{betabothcsgap} & \res{betabothcshort} & \res{betabothcwfail} & \res{betabothctipm} \\
+RCQT, $\eta=0.05$ & \res{eetabothdsgap} & \res{eetabothdshort} & \res{eetabothdwfail} & \res{eetabothdtip} & \res{betabothdsgap} & \res{betabothdshort} & \res{betabothdwfail} & \res{betabothdtipm} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,34 @@
+{
+ "chain": "eth",
+ "first_block": 18800000,
+ "last_block": 26445183,
+ "n_blocks": 7645184,
+ "chunks": 7466,
+ "endpoints_used": {
+  "https://eth.drpc.org": 2139,
+  "https://rpc.mevblocker.io": 1580,
+  "https://eth-pokt.nodies.app": 1520,
+  "https://mainnet.gateway.tenderly.co": 1486,
+  "https://api.zan.top/eth-mainnet": 741
+ },
+ "percentiles": [
+  0,
+  1,
+  2,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  40,
+  50,
+  60,
+  70,
+  75,
+  80,
+  90,
+  95,
+  99
+ ]
+}

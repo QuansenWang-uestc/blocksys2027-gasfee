@@ -1,0 +1,114 @@
+\section{Results}\label{sec:results}
+
+\input{tab_main.tex}
+
+\subsection{Main Comparison}
+
+\paragraph{Fixed rules miss the target.}
+Table~\ref{tab:main} reports the main setting.
+The geth oracle includes only \res{egethcov}\% of the Ethereum decisions and \res{bgethcov}\% of the Base decisions, against a 90\% target.
+The last-block percentile and its moving average also under-include, and the constant tip deviates by up to \res{econstqgap}\,pp in single quarters.
+The static boosted model and split conformal calibration are close to the target overall on Ethereum, yet their quarterly gaps reach \res{egbmrawqgap} and \res{esplitconfqgap}\,pp, and on Base both include \res{bgbmrawcov}\% of the decisions.
+
+\paragraph{Online wrappers are valid on average but not inside states.}
+ACI and QT reach 90.00\% overall on both chains with period gaps below 0.1\,pp; DtACI reaches \res{edtacicov}\% on Ethereum at a mean tip of \res{edtacitip} gwei (QT: \res{eqttip} gwei).
+Inside market states, all three wrappers fail.
+On Ethereum, QT includes only \res{eworstqt}\% of the decisions in the rise+spike state, which holds \res{estateshare3}\% of the test decisions; ACI and DtACI include \res{eworstaci}\% and \res{eworstdtacis0}\%.
+
+\paragraph{RCQT removes the state gap at almost no cost.}
+RCQT includes 90.0\% of the Ethereum decisions in each of the six states.
+Its largest state gap is \res{erc6qtsgap}\,pp, against \res{eqtsgap}\,pp for QT and \res{eacisgap}\,pp for ACI.
+Its mean tip changes by \res{ebsmeantipqtd}\% [\res{ebsmeantipqtlo}, \res{ebsmeantipqthi}] relative to QT and by \res{ebsmeantipacid}\% [\res{ebsmeantipacilo}, \res{ebsmeantipacihi}] relative to ACI (95\% day-block bootstrap intervals), and it has the lowest pinball loss on Ethereum (\res{erc6qtpin}).
+The bootstrap confirms the reduction of the largest state gap against each of the six compared methods (Holm-adjusted $p$ \res{ebsmaxg6gapmaxp}); against QT it is \res{ebsmaxg6gapqtd}\,pp [\res{ebsmaxg6gapqtlo}, \res{ebsmaxg6gapqthi}].
+The overall inclusion rate does not differ between RCQT, QT and ACI (Holm-adjusted $p$ = \res{ebscovgapmaxp}).
+On Base, RCQT lowers the largest state gap from \res{bqtsgap} to \res{brc6qtsgap}\,pp (difference \res{bbsmaxg6gapqtd}\,pp [\res{bbsmaxg6gapqtlo}, \res{bbsmaxg6gapqthi}]; Holm-adjusted $p \le$ \res{bbsmaxg6gapmaxp} against all six methods) and its largest shortfall from \res{bqtshort} to \res{brc6qtshort}\,pp.
+
+\paragraph{Outcome of the pre-specified hypotheses.}
+Before the test runs, we fixed three hypotheses for the main setting in a protocol released with our code (\suppurl).
+H1 (every online wrapper within 1\,pp of the target overall; some heuristic more than 5\,pp off in some period) holds: the largest overall gap of a wrapper is \res{ehonemaxgap}\,pp on Ethereum and \res{bhonemaxgap}\,pp on Base, and the largest period gap of a heuristic is \res{ehonerawq} and \res{bhonerawq}\,pp.
+Over all 36 settings, \res{hone_nexceed} wrapper runs exceed 1\,pp, all of them DtACI with $k=10$ on Ethereum (at most \res{hone_exceed_max}\,pp).
+H2 (RCQT cuts the largest gap over the three base-fee regimes by at least 50\% relative to QT and ACI, for at most 5\% more mean tip) holds on both chains: the cuts are \res{ehtworedrqt}\% and \res{ehtworedraci}\% on Ethereum and \res{bhtworedrqt}\% and \res{bhtworedraci}\% on Base, for tip changes of \res{etiprelqt}\% and \res{etiprelaci}\% (Ethereum) and \res{btiprelqt}\% and \res{btiprelaci}\% (Base).
+H3 (every wrapped base predictor reaches the target, and better predictors give lower cost) holds in its first part and only partly in its second (Sect.~\ref{sec:res-plug}).
+
+\subsection{Validity over Time and inside States}\label{sec:res-states}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_monthly.pdf}
+\caption{Online calibration keeps the monthly inclusion rate at the target while tip levels change by three orders of magnitude. (a)~Monthly 90\% quantile of the label on the Ethereum test split. (b)~Monthly inclusion rate ($k=3$, target 90\%, dotted line); QT and RCQT overlap at the target. Vertical lines mark the Pectra and Fusaka upgrades.}
+\label{fig:monthly}
+\end{figure}
+
+\paragraph{Online calibration absorbs a \res{eq90Yratio}-fold change in tip levels.}
+The monthly 90\% quantile of the label ranges from \res{eq90Ymin} to \res{eq90Ymax} gwei over the \res{enmonths} test months (Fig.~\ref{fig:monthly}a).
+Under this drift, the monthly inclusion rate of the geth oracle ranges from \res{emonmingeth}\% to \res{emonmaxgeth}\%, that of the constant tip from \res{emonminconst}\% to \res{emonmaxconst}\%, and that of split conformal calibration from \res{emonminsplitconf}\% to \res{emonmaxsplitconf}\% (Fig.~\ref{fig:monthly}b).
+The static boosted model stays above the target (\res{emonmingbmraw}\% to \res{emonmaxgbmraw}\%), while RCQT stays between \res{emonminrc6qt}\% and \res{emonmaxrc6qt}\% in every month, as does QT.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_states.pdf}
+\caption{RCQT keeps all Ethereum states and the frequent Base states close to the target in every setting; with $k=1$, rare full-block Base states stay below it. Top: inclusion rate per state in the main setting (dotted line: 90\% target); on Base, the rise and full states hold \res{bsharerisefull}\% of the decisions together. Bottom: worst-state shortfall in each of the 18 settings ($p\in\{25,50\}$, target $\in\{80,90,95\}\%$), grouped by horizon $k$.}
+\label{fig:states}
+\end{figure}
+
+\paragraph{A single tracker averages over states with different dynamics.}
+On Ethereum, QT ranges from \res{estqtmin}\% (rise+spike) to \res{estqtmax}\% (fall) across states (Fig.~\ref{fig:states}, top).
+%FILL-RESERVE It overpays when the base fee falls and underpays most when the base fee rises and tips spike.
+On Base, QT under-includes in the three spike states (down to \res{bstqtmin}\%) and over-includes in the rare rise and full states (up to \res{bstqtmax}\%).
+RCQT is at 90.0\% in every Ethereum state.
+On Base, it is between \res{bstrc6qtmin}\% and 90.0\% in five states and at \res{bstrc6qt4}\% in the full state, which holds \res{bstateshare4}\% of the decisions.
+
+\paragraph{The bound is tight for frequent states and loose for rare ones.}
+We evaluate Proposition~\ref{prop:bound} on the test split, with $B$ set to the largest score of the run (\res{eboundB} on Ethereum, \res{bboundB} on Base).
+On Ethereum, every state has at least \res{eboundn5} test decisions, and the bound (\res{ebound5}\% to \res{ebound0}\%) holds within \res{eboundslack}\,pp of the realised \res{eboundreal0}\%.
+On Base, the two frequent states have bounds of \res{bbound0}\% and \res{bbound1}\%, the rise states (\res{bboundn2} and \res{bboundn3} decisions) have bounds of \res{bbound2}\% and \res{bbound3}\%, and the bound is vacuous for the full states (\res{bboundn4} and \res{bboundn5} decisions).
+
+\subsection{All Settings}
+
+
+\paragraph{On Ethereum, RCQT closes the state gap in all 18 settings.}
+The worst-state shortfall of RCQT is at most \res{egridshortmaxrc}\,pp, against \res{egridshortminqt}--\res{egridshortmaxqt}\,pp for QT (Fig.~\ref{fig:states}, bottom).
+QT, ACI and RCQT stay within \res{egridmaxgapall}\,pp of the target overall in every setting.
+The mean tip of RCQT changes by \res{egridtipmin}\% to \res{egridtipmax}\% relative to QT (median \res{egridtipmed}\%).
+%FILL-RESERVE RCQT has a lower worst-state shortfall than QT in \res{egridshortwins} of the 18 Ethereum settings and in \res{bgridshortwins} of the 18 Base settings.
+
+\paragraph{On Base, RCQT helps for horizons of 3 and 10 blocks but not for 1 block.}
+With $k\in\{3,10\}$, RCQT has a lower shortfall than QT in \res{bgridshortwinsklong} of 12 settings, and its largest shortfall is \res{bgridshortmaxrcklong}\,pp against \res{bgridshortmaxqtklong}\,pp for QT.
+With $k=1$, its shortfall reaches \res{bgridshortmaxrckone}\,pp, close to that of QT.
+This shortfall comes from the full states, which have as few as \res{bgridminstaten} test decisions.
+Overall inclusion stays within \res{bgridmaxgapall}\,pp of the target, and the median tip change relative to QT is \res{bgridtipmed}\%.
+
+\input{tab_plug.tex}
+
+\subsection{Pluggability, Ablation and Overhead}\label{sec:res-plug}
+
+\paragraph{RCQT calibrates all five base predictors, and better predictors mostly give cheaper tips.}
+Raw, the five base predictors include between \res{eplgethrawcov}\% and \res{epllqrrawcov}\% of the Ethereum decisions (Table~\ref{tab:plug}).
+Wrapped by QT or RCQT, all of them reach 90.0\% overall on both chains.
+RCQT lowers the largest state gap relative to QT for all \res{eplrcwins} predictors on Ethereum and for \res{bplrcwins} of 5 on Base.
+The exception is the geth oracle on Base, where RCQT has a larger state gap than QT (\res{bplgethrcsgap} vs.\ \res{bplgethqtsgap}\,pp).
+The base predictor decides the cost of a valid tip: wrapped by RCQT, the geth oracle needs \res{eplratiogeth} times the mean tip of the wrapped boosted model on Ethereum and \res{bplratiogeth} times on Base.
+The moving average and the two fitted models are close: on Ethereum their wrapped mean tips differ by \res{eplspreadgood}\%, and linear quantile regression is slightly cheaper than the boosted model.
+The rank correlation between raw pinball loss and wrapped mean tip is \res{ehthreerho} on Ethereum and \res{bhthreerho} on Base.
+The second part of H3 thus holds between rules and models, but not reliably among models.
+
+\input{tab_ablation.tex}
+
+\paragraph{Both state signals are needed.}
+On Ethereum, the base-fee direction alone reduces the largest state gap from \res{eabnonesgap} to \res{eabdirectionsgap}\,pp, and the tip spike alone to \res{eabspikesgap}\,pp (Table~\ref{tab:ablation}).
+On Base, the direction alone even raises the shortfall from \res{babnoneshort} to \res{babdirectionshort}\,pp, while the combination keeps it at \res{babbothshort}\,pp.
+The mean tips of the four variants differ by at most \res{eabtipspread}\% on Ethereum and \res{babtipspread}\% on Base.
+
+\paragraph{The step size trades local reactivity against rare-state convergence.}
+On Ethereum, every grid value of $\eta$ keeps the state gap at 0.0\,pp.
+A larger $\eta$ lowers the share of 300-block windows more than 10\,pp below the target from \res{eetabothawfail}\% to \res{eetabothdwfail}\%, for a \res{eetatipspread}\% higher mean tip.
+On Base, a larger $\eta$ also shrinks the state gap from \res{betabothasgap} to \res{betabothdsgap}\,pp because rare states converge faster, for a \res{betatipspread}\% higher mean tip.
+%FILL-RESERVE The development pinball loss picked small values, which favour low tips; a wallet whose users care about short bursts can choose a larger one.
+
+\paragraph{Per-state tracking does not improve local validity.}
+At the selected step size, \res{erc6qtwfail}\% of the 300-block windows of RCQT fall more than 10\,pp below the target on Ethereum (QT: \res{eqtwfail}\%), and \res{brc6qtwfail}\% on Base, where 300 blocks last one minute (QT: \res{bqtwfail}\%).
+DtACI has almost none (at most \res{edtaciwfailmax}\% on Ethereum and \res{bdtaciwfailmax}\% on Base), but its mean tip on Ethereum is \res{edtacitip} gwei.
+In the 300 decisions around the highest base fee of the test split (\res{case_maxbase} gwei), QT and RCQT include \res{case_cov_qt}\% and \res{case_cov_rc6qt}\%.
+
+\paragraph{RCQT adds negligible compute.}
+On one CPU thread, an RCQT update and tip cost \res{time_rcqt_ns}\,ns per decision (\res{time_n} timed decisions), against \res{time_aci_ns}\,ns for ACI and \res{time_dtaci_ns}\,ns for DtACI, which maintain a sorted window of scores.

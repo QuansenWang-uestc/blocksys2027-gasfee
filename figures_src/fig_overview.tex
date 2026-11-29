@@ -1,0 +1,90 @@
+% Overview figure (standalone TikZ). Numbers come from ../manuscript/numbers.tex via \res.
+% Build: _shared/tikzbuild.sh figures_src/fig_overview.tex ; copy fig_overview.pdf to manuscript/
+\documentclass[10pt,border=1pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\makeatletter
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else TBD\fi}
+\makeatother
+\input{../manuscript/numbers.tex}
+\definecolor{ours}{HTML}{D55E00}
+\definecolor{qtc}{HTML}{0072B2}
+\definecolor{ink}{HTML}{222222}
+\definecolor{okg}{HTML}{009E73}
+\definecolor{pa}{HTML}{EEF3F8}
+\definecolor{pb}{HTML}{FBF0E8}
+\definecolor{pc}{HTML}{EEF6F1}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, line cap=round,
+  panel/.style={draw=black!18, rounded corners=4pt, fill=#1},
+  arr/.style={-{Stealth[length=4.5pt,width=4pt]}, ink!75, line width=0.7pt},
+  ttl/.style={anchor=north west, font=\footnotesize\bfseries, text=ink}]
+% ============ panel (a): problem ============
+\fill[panel=pa] (0,0) rectangle (3.75,-3.75);
+\node[ttl] at (0.08,-0.08) {(a) Problem};
+% blocks t, t+1..t+3 with their 25th-percentile tips as bars
+\foreach \i/\h in {0/0.0,1/0.95,2/0.55,3/1.15} {
+  \draw[black!55, fill=white, rounded corners=1pt] (0.35+0.8*\i,-2.65) rectangle (0.95+0.8*\i,-1.15);
+}
+\foreach \i/\h in {1/0.95,2/0.55,3/1.15} {
+  \fill[black!30] (0.53+0.8*\i,-2.6) rectangle (0.77+0.8*\i,-2.6+\h);
+}
+\fill[okg] (0.53+1.6,-2.6) rectangle (0.77+1.6,-2.05);   % cheapest of the next k blocks
+\draw[ours, line width=1.1pt, dashed] (1.05,-1.88) -- (3.65,-1.88);
+\draw[black!55, fill=black!10, rounded corners=1pt] (0.35,-2.65) rectangle (0.95,-1.15);
+\node[font=\footnotesize] at (0.65,-2.9) {$t$};
+\node[font=\footnotesize] at (2.85,-2.9) {$t{+}k$};
+\draw[decorate, decoration={brace, amplitude=4pt}, black!60] (1.15,-1.05) -- (3.55,-1.05)
+  node[midway, above=3pt, font=\footnotesize] {$k$ blocks};
+\draw[arr, ours!80!black] (2.85,-3.12) to[bend left=22] node[midway, below=0pt, font=\footnotesize, text=ink] {label arrives late} (0.65,-3.12);
+% ============ panel (b): RCQT ============
+\fill[panel=pb] (3.9,0) rectangle (8.65,-3.75);
+\node[ttl] at (3.98,-0.08) {(b) RCQT};
+\node[draw=black!55, fill=white, rounded corners=2pt, minimum width=0.8cm, minimum height=0.6cm] (f) at (4.5,-1.83) {$f_t$};
+% 2 x 3 grid of market states: columns = base-fee direction, rows = calm / tip spike
+\foreach \c in {0,1,2} { \foreach \r in {0,1} {
+  \draw[black!40, fill=white, rounded corners=1.5pt] (5.75+0.62*\c,-1.25-0.62*\r) rectangle (6.29+0.62*\c,-1.79-0.62*\r);
+}}
+% one tracker level per tile (illustrative)
+\foreach \c/\r/\lv in {0/0/0.20,1/0/0.30,2/0/0.25,0/1/0.33,1/1/0.42,2/1/0.36} {
+  \fill[ours!35] (5.90+0.62*\c,-1.73-0.62*\r) rectangle (6.14+0.62*\c,-1.73-0.62*\r+\lv);
+}
+\draw[ours, line width=1.2pt, rounded corners=1.5pt] (5.75+0.62,-1.87) rectangle (6.29+0.62,-2.41);
+% column icons: base fee falls / rises / rises fast
+\draw[arr, black!60] (6.02,-0.78) -- (6.02,-1.12);
+\draw[arr, black!60] (6.64,-1.12) -- (6.64,-0.78);
+\draw[arr, black!60] (7.19,-1.12) -- (7.19,-0.78); \draw[arr, black!60] (7.33,-1.12) -- (7.33,-0.78);
+\node[anchor=east, font=\footnotesize, text=ink] at (5.85,-0.95) {base fee};
+% row icons: calm / spike
+\draw[black!60, line width=0.7pt] (5.33,-1.52) -- (5.63,-1.52);
+\draw[black!60, line width=0.7pt] (5.33,-2.14) -- (5.43,-2.14) -- (5.48,-1.90) -- (5.53,-2.14) -- (5.63,-2.14);
+\node[font=\footnotesize, text=ink, anchor=north] at (5.30,-2.30) {tip spike};
+\draw[arr] (f.east) -- (5.72,-1.83);
+\node[draw=ours, fill=white, rounded corners=2pt, line width=0.8pt, minimum width=0.85cm, minimum height=0.6cm] (c) at (8.12,-1.83) {$c_t$};
+\draw[arr] (7.56,-1.83) -- (c.west);
+\draw[arr, ours!80!black] (c.south) |- (6.64,-3.0) -- (6.64,-2.46);
+\node[font=\footnotesize, text=ink, anchor=north] at (7.45,-3.02) {$\mathrm{err}_{t-k}$};
+% ============ panel (c): worst-state inclusion ============
+\fill[panel=pc] (8.8,0) rectangle (12.2,-3.75);
+\node[ttl] at (8.88,-0.08) {(c) Worst state};
+\begin{scope}[shift={(9.55,-3.15)}]
+  % y axis 80..95 % over 2.2 cm
+  \def\Y#1{((#1-80)/15*2.2)}
+  \draw[black!50] (0,0) -- (0,2.3);
+  \foreach \v in {80,85,90,95} { \draw[black!50] (-0.06,{(\v-80)/15*2.2}) -- (0,{(\v-80)/15*2.2}) node[left, font=\scriptsize, text=ink] {\v}; }
+  \fill[qtc] (0.35,0) rectangle (1.05,{(\res{eworstqt}-80)/15*2.2});
+  \fill[ours] (1.45,0) rectangle (2.15,{(\res{eworstrc6qt}-80)/15*2.2});
+  \draw[ink, dashed, line width=0.6pt] (0,{(90-80)/15*2.2}) -- (2.45,{(90-80)/15*2.2});
+  \node[font=\scriptsize, text=ink, anchor=south east] at (2.5,{(90-80)/15*2.2+0.30}) {target};
+  \node[font=\scriptsize, anchor=south, text=ink] at (0.70,{(\res{eworstqt}-80)/15*2.2}) {\res{eworstqt}};
+  \node[font=\scriptsize, anchor=south, text=ink] at (1.80,{(\res{eworstrc6qt}-80)/15*2.2}) {\res{eworstrc6qt}};
+  \node[font=\footnotesize, anchor=north, text=ink] at (0.70,-0.02) {QT};
+  \node[font=\footnotesize, anchor=north, text=ink] at (1.80,-0.02) {RCQT};
+\end{scope}
+\end{tikzpicture}
+\end{document}

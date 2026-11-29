@@ -1,0 +1,22 @@
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{When RCQT applies.}
+Our results give three conditions for per-state validity.
+First, every state needs enough decisions: about $B/(\eta\delta)$ for a guaranteed gap below $\delta$ (Proposition~\ref{prop:bound}), which is \res{eneedfive} decisions for 5\,pp on Ethereum and \res{bneedfive} on Base.
+Second, on fast rollups with a 1-block horizon, full blocks can be too rare for their trackers to converge within days; a wallet can merge such states or give them a larger step size (untested here).
+Third, the base predictor decides the cost, so a wallet should wrap its best forecaster.
+
+\paragraph{Deployment.}
+A node already serves \texttt{eth\_feeHistory}, so it can compute each label $k$ blocks later without a mempool archive.
+% TRIM-CANDIDATE 4 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
+A wallet that offers several tiers (e.g., $k\in\{1,3\}$ at 90\% and 95\%) runs one instance of six numbers per tier.
+To keep stricter tiers at higher tips, a wallet can post the maximum over all less strict tiers; raising a tip only adds inclusions, so Proposition~\ref{prop:bound} still holds.
+
+\paragraph{Limitations.}
+First, our inclusion event is a proxy.
+It ignores private order flow, bundles that pay builders directly, the gas size of the user's transaction, and builders that do not order by tip.
+The guarantee is about the proxy label, not about real inclusion.
+Second, we recommend only the priority fee; a transaction also fails if its maximum fee falls below a rising base fee.
+Third, if many wallets used the same recommender, their tips would change the labels; Proposition~\ref{prop:bound} would still hold, but the costs would change.
+Fourth, the Base window is short (\res{base_n_days} days), covers one rollup, and was partly seen in a code test, so we treat it as a case study.
+Finally, per-state tracking does not improve validity over short windows, and rare states converge slowly.

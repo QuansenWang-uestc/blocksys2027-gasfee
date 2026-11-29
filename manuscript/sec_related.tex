@@ -1,0 +1,27 @@
+\section{Background and Related Work}\label{sec:related}
+
+\paragraph{EIP-1559 and fee recommendation.}
+EIP-1559 splits the transaction fee into a base fee, which is burned, and a tip, which goes to the block producer~\cite{roughgarden2020tfm}.
+The base fee of the next block follows from the gas used by the current block.
+It rises by up to 12.5\% after a block above the gas target and falls after a block below it.
+Prior work analyses the dynamics of this mechanism~\cite{leonardos2021dynamical} and measures its effect on fees and waiting times~\cite{reijsbergen2021honeymoon,liu2022eip1559}.
+% TRIM-CANDIDATE 1 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
+The market around the tip keeps changing.
+Much activity moved to layer-2 rollups~\cite{thibault2022rollups,blocksys24scal}, which post their data in blobs since the Dencun upgrade~\cite{heimbach2025blob}.
+Specialised builders now produce most blocks and capture extractable value~\cite{daian2020flash,heimbach2023pbs}.
+Werner et al.~\cite{werner2020step} combine a deep-learning price forecaster with a user-specific urgency value to recommend gas prices.
+Other work forecasts fees with recurrent, convolutional or hybrid networks~\cite{butler2023forecast,kallurkar2024cnnlstm}.
+Laurent et al.~\cite{laurent2022optim} search for the minimum fee that is mined with a given probability within a time limit, using a Monte Carlo model whose probabilities are only as valid as the model under drift.
+Empirical studies of public chain data are common at BlockSys~\cite{blocksys24evm,blocksys25tornado,blocksys25forecast}.
+Unlike these works, we do not propose another forecaster.
+We wrap any forecaster so that its tip meets a user-chosen inclusion rate inside each market state, with no distributional assumption on the fee process.
+
+\paragraph{Online conformal prediction.}
+Split conformal prediction gives finite-sample coverage under exchangeability~\cite{vovk2005alrw,lei2018distribution,romano2019cqr}, which fee data violate.
+Later methods tune the step size online~\cite{zaffran2022agaci,gibbs2024dtaci,bhatnagar2023saocp} or track the score quantile directly~\cite{angelopoulos2023pid,angelopoulos2024decaying}.
+ACI has recently been analysed under delayed feedback~\cite{elhalabi2026delayed}.
+Group-conditional guarantees exist offline~\cite{gibbs2023conditional} and online in the multivalid sense~\cite{bastani2022mvp}.
+We build on quantile tracking with two domain choices: labels mature only after the inclusion horizon, and the groups are disjoint, observable states of the EIP-1559 market.
+% TRIM-CANDIDATE 2 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
+This structure gives a per-state bound with explicit constants.
+To our knowledge, online conformal methods have not been used for fee recommendation before.

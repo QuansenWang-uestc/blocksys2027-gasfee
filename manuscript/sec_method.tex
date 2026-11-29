@@ -1,0 +1,78 @@
+\section{Regime-Conditional Quantile Tracking}\label{sec:method}
+
+RCQT wraps any base predictor $f_t$ of the tip.
+It has three parts: a scale-free score, one delayed tracker per market state, and a mapping back to a tip in wei.
+
+\paragraph{Scale-free score.}
+Tips moved over several orders of magnitude in our data, so we work on a log scale.
+For a fixed offset $\epsilon$ (about 1\% of the median training tip), the score of time $t$ is
+\begin{equation}
+  s_t = \log(Y_t+\epsilon) - \log(f_t+\epsilon),
+  \label{eq:score}
+\end{equation}
+and $s_t=-\infty$ if $Y_t=0$, because any tip covers a zero label.
+A threshold $q$ on the score maps to the tip
+\begin{equation}
+  c_t(q) = \left\lceil (f_t+\epsilon)\,e^{q} - \epsilon \right\rceil_{\mathrm{wei}},
+  \label{eq:tip}
+\end{equation}
+where $\lceil\cdot\rceil_{\mathrm{wei}}$ rounds up to a whole wei and clips at zero.
+The tip $c_t(q)$ is non-decreasing in $q$, and $c_t(q) \ge Y_t$ whenever $q \ge s_t$.
+The tracker and the evaluation both compare tips and labels in exact integer wei.
+
+\paragraph{Market states.}
+RCQT keeps a separate threshold $q^{(g)}$ for each market state $g$, and the state must be observable at time $t$.
+We use two signals.
+The first is the base-fee direction: the gas-used ratio $u_t$ of block $t$ decides whether the next base fee falls ($u_t<0.5$), rises ($0.5 \le u_t < 0.95$), or rises at nearly the maximum rate ($u_t \ge 0.95$, a full block).
+The second is a tip spike: $R^{(p)}_t$ is above its median over the last 20 blocks.
+The product gives $G=6$ states, which we call fall, rise and full, each with or without a spike.
+We chose these signals on the development split, where plain online calibration under-covered both full blocks and tip spikes.
+
+\paragraph{Delayed per-state update.}
+Let $g_t$ be the state at time $t$ and $\mathrm{err}_t = \mathbb{1}\{c_t < Y_t\}$.
+At time $t$, the label of time $t-k$ has just matured.
+RCQT first updates the tracker of the state in which that decision was made,
+\begin{equation}
+  q^{(g_{t-k})} \leftarrow q^{(g_{t-k})} + \eta\,(\mathrm{err}_{t-k} - \alpha),
+  \label{eq:update}
+\end{equation}
+and then issues $c_t = c_t(q^{(g_t)})$.
+All trackers start at $q=0$, that is, at the base predictor itself.
+With $G=1$, this is the quantile tracker of Angelopoulos et al.~\cite{angelopoulos2023pid} with a delay of $k$ blocks.
+% TRIM-CANDIDATE 3 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
+Each step costs $O(1)$ time, and the state of RCQT is $G$ numbers.
+
+\paragraph{Guarantee.}
+The next result bounds the inclusion rate inside every state.
+It needs no assumption on how fees evolve, only an upper bound $B$ on the scores.
+
+\begin{proposition}\label{prop:bound}
+Assume $s_t \le B$ for all $t$ and $q^{(g)}_0 \le B$.
+Let $N_g$ be the number of matured decisions made in state $g$ up to any time.
+Then the inclusion rate of these decisions satisfies
+\begin{equation}
+  \frac{1}{N_g} \sum_{t:\, g_t=g} \mathbb{1}\{c_t \ge Y_t\} \;\ge\; 1-\alpha - \frac{B - q^{(g)}_0 + k\eta(1-\alpha)}{\eta N_g}.
+  \label{eq:bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $g$ and drop the superscript.
+By~\eqref{eq:update}, after $N_g$ updates $q_{N_g} - q_0 = \eta \sum (\mathrm{err}_t - \alpha)$, where the sum runs over the matured decisions in state $g$.
+We show that $q \le B + k\eta(1-\alpha)$ at all times.
+A decision fails only if its tip is below its label, which by~\eqref{eq:tip} requires $q < s_t \le B$ at issue time.
+Take any time at which $q > B$, and let $\tau$ be the last earlier time with $q \le B$; it exists because $q_0 \le B$.
+Decisions in state $g$ issued after $\tau$ used $q > B$ and cannot fail, so their feedback only decreases $q$.
+Feedback that arrives after $\tau$ and increases $q$ must come from decisions issued in the $k$ blocks up to $\tau$.
+There are at most $k$ of them, and each adds at most $\eta(1-\alpha)$.
+Hence $q \le B + k\eta(1-\alpha)$.
+Substituting gives $\sum(\mathrm{err}_t - \alpha) \le (B + k\eta(1-\alpha) - q_0)/\eta$, which is~\eqref{eq:bound} after dividing by $N_g$.
+\end{proof}
+
+The bound holds in every state at the same time, and it applies to any later segment of the run, such as a test period, with $q_0$ set to the tracker value at the start of the segment.
+It is one-sided, which is the direction that matters to users; a symmetric argument bounds over-inclusion when no labels are zero.
+Since the gap is about $B/(\eta N_g)$, a state needs roughly $B/(\eta\delta)$ decisions before its shortfall is guaranteed to be below $\delta$; a larger $\eta$ lowers this number but makes tips react more to single failures.
+
+\paragraph{Base predictor.}
+RCQT can wrap any rule or model. Our main base predictor is a gradient-boosted quantile model~\cite{friedman2001greedy,pedregosa2011sklearn}, trained once on the training split and then frozen.
+It predicts $\log(Y_t+\epsilon)$ minus the 20-block median of $\log(R^{(p)}_t+\epsilon)$ from \res{n_features} scale-free features of recent tips, gas usage and base-fee changes.

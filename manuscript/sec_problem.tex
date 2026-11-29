@@ -1,0 +1,27 @@
+\section{Problem Formulation}\label{sec:problem}
+
+\paragraph{Decision.}
+Time $t$ means the moment right after block $t$ is sealed.
+At this moment, a wallet observes the fee history up to block $t$, including the base fee of block $t+1$, which EIP-1559 fixes in advance.
+It must choose a tip $c_t \ge 0$ (in wei) for a transaction that should be included within the next $k$ blocks.
+We call $k$ the \emph{inclusion horizon} and $1-\alpha$ the \emph{target inclusion rate}; a wallet can offer several such tiers.
+
+\paragraph{Inclusion proxy from public data.}
+Public nodes keep no mempool history, so we cannot observe which pending transactions were skipped.
+We therefore use a proxy that needs only the \texttt{eth\_feeHistory} RPC method.
+For block $b$, let $R^{(p)}_b$ be the gas-weighted $p$-th percentile of its effective tips (the \texttt{reward} field).
+The label is
+\begin{equation}
+  Y_t = \min_{j=1,\dots,k} R^{(p)}_{t+j},
+  \label{eq:label}
+\end{equation}
+and the tip $c_t$ is \emph{competitively included within $k$ blocks} if $c_t \ge Y_t$.
+In words, the tip ranks at or above the cheapest $p\%$ of the gas in at least one of the next $k$ blocks, so a builder that orders by tip would prefer it over that part of the block.
+We use $p=25$ as the main setting and $p=50$ as a stricter variant; the proxy is not the true inclusion event (Sect.~\ref{sec:discussion}).
+The label $Y_t$ is known only after block $t+k$, so a method that learns from past labels may use only $Y_{t'}$ with $t' \le t-k$ when it chooses $c_t$.
+
+\paragraph{Metrics.}
+A recommender is \emph{valid} on a set of decisions if its inclusion rate on that set is close to $1-\alpha$, which we measure on the whole test period, on calendar periods, on observable market states (Sect.~\ref{sec:method}), and on windows of 300 consecutive blocks.
+For states, we report the largest absolute gap to the target and the largest \emph{shortfall}, defined as $\max_g \max(0, 1-\alpha-\text{rate}_g)$.
+The shortfall counts only under-inclusion, which is the failure that delays users.
+Among valid recommenders, a cheaper one is better, so we report the mean tip and the pinball loss of $\log(c_t+\epsilon)$ at level $1-\alpha$, which rewards both validity and low tips.

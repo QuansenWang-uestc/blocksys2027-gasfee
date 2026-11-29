@@ -1,0 +1,8 @@
+{
+ "n_decisions": 1000000,
+ "rcqt_us_per_decision": 0.0043251169845461845,
+ "aci_us_per_decision": 0.32551332376897335,
+ "dtaci_us_per_decision": 0.45281016547232866,
+ "gbm_us_per_decision": 0.7834530817344785,
+ "note": "single process, OMP_NUM_THREADS=1, includes tip rounding; GBM = batch predict"
+}

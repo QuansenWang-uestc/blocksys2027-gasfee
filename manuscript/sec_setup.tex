@@ -1,0 +1,34 @@
+\section{Experimental Setup}\label{sec:setup}
+
+\paragraph{Data.}
+We downloaded \texttt{eth\_feeHistory} responses from public JSON-RPC endpoints in chunks of 1{,}024 blocks, with 18 reward percentiles per block, and cached every raw response with its endpoint and download time.
+For \res{prov_n_chunks} chunks, the \res{prov_n_responses} responses of \res{prov_n_providers} providers showed \res{prov_mismatch} mismatches.
+The Ethereum data cover \res{eth_n_blocks_m}M blocks from \res{eth_first_date} to \res{eth_last_date}, including the Dencun, Pectra and Fusaka upgrades.
+As a layer-2 case, we use \res{base_n_blocks_m}M blocks of the Base rollup from \res{base_first_date} to \res{base_last_date}.
+Block headers show one Base block every \res{base_block_time}\,s in this window, so it spans \res{base_n_days} days.
+On Base, \res{bzeroshare}\% of the test labels are zero, against \res{ezeroshare}\% on Ethereum.
+
+\paragraph{Splits.}
+We split each chain in time.
+On Ethereum, base predictors are fitted on the training split (\res{eth_train_days} days), and all design choices and hyperparameters are selected on the development split (\res{eth_dev_days} days), which ends at the Dencun upgrade.
+The test split covers the following \res{eth_test_days} days (\res{eth_test_n_m}M decisions).
+On Base, the three splits cover \res{base_train_days}, \res{base_dev_days} and \res{base_test_days} days.
+Online methods start 20{,}000 blocks before the development split and run without interruption to the end.
+Every design was fixed on development data before the main test runs.
+The Base test split was evaluated once earlier, in a code test that exposed a tip-rounding bug; we fixed the bug (integer-wei comparison) without changing the design.
+
+\paragraph{Methods.}
+We compare four groups of recommenders.
+(i)~Heuristics: the geth oracle (60th percentile of the 3 lowest tips of each of the last 20 blocks), the $p$-th percentile of the last block, its exponential moving average (half-life 10 blocks), and a constant tip equal to the $(1-\alpha)$ quantile of the labels before the test split.
+We approximate it from the 1st, 2nd and 5th reward percentiles; at \res{gethchk_n} test decision times, it equalled the exact rule from full blocks \res{gethchk_eq} times and was higher otherwise.
+(ii)~A rolling empirical quantile of the last $W$ matured labels.
+(iii)~Static models fitted on the training split: linear quantile regression~\cite{koenker1978regression}, the boosted model, and split conformal calibration~\cite{lei2018distribution} of the boosted model on the development split.
+(iv)~Online wrappers of the boosted model with the same delay handling as RCQT: ACI~\cite{gibbs2021aci} with a window of 1{,}000 matured scores, DtACI~\cite{gibbs2024dtaci} with its published parameters (both cap the threshold at the largest score in the window), and plain quantile tracking (QT).
+Each method's hyperparameter is the grid value with the lowest development pinball loss: $\eta \in \{0.005, 0.01, 0.02, 0.05\}$ for QT and RCQT, $\gamma \in \{0.002, 0.005, 0.01, 0.02\}$ for ACI, and $W \in \{300, 1000, 3000, 10000\}$ for the rolling quantile.
+
+\paragraph{Settings and statistics.}
+The main setting is $p=25$, $k=3$ and $1-\alpha=0.90$.
+We also run all 18 combinations of $p\in\{25,50\}$, $k\in\{1,3,10\}$ and $1-\alpha\in\{0.80,0.90,0.95\}$ on both chains.
+All methods are deterministic except DtACI, which we run with 5 seeds in the main setting and with one seed elsewhere; the other settings also omit linear quantile regression.
+For the main comparisons, we resample days (Ethereum) or hours (Base) in 1{,}000 bootstrap samples and report 95\% intervals and Holm-adjusted $p$-values over the six compared methods.
+Calendar periods are quarters on Ethereum and 6-hour bins on Base.

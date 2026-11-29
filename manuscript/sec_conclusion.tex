@@ -1,0 +1,13 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We cast Ethereum priority-fee recommendation as one-sided online conformal prediction with delayed labels from public fee history.
+RCQT wraps any tip predictor and guarantees a long-run inclusion rate in each of six observable states of the EIP-1559 fee market.
+On \res{eth_test_days} days of Ethereum data, its worst-state shortfall stayed at or below \res{egridshortmaxrc}\,pp in all 18 settings with a median tip change of \res{egridtipmed}\%, and it lowered the Base shortfall in all settings with horizons of 3 and 10 blocks.
+Extending the guarantee to the maximum fee and validating the proxy against mempool data are natural next steps.
+
+\begin{credits}
+
+\subsubsection{\discintname} The authors have no competing interests to declare that are relevant to the content of this article.
+
+\subsubsection{Declaration of generative AI use.} The authors used Claude (Anthropic) to assist with writing code, plotting figures, and polishing the manuscript. All other work was completed by the human authors, who reviewed and verified all content and take full responsibility for it.
+\end{credits}

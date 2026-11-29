@@ -1,0 +1,35 @@
+\section{Introduction}\label{sec:intro}
+
+Every Ethereum transaction carries a priority fee, or tip, that goes to the block producer.
+Since EIP-1559, the protocol sets a base fee for each block, and the tip orders transactions when blocks are full~\cite{roughgarden2020tfm,liu2022eip1559}.
+A wallet must therefore answer one question for its user: which tip is enough for inclusion within the next few blocks?
+Clients answer it with percentile rules, such as the 60th percentile of the lowest tips in the last 20 blocks in geth, and research systems forecast fees with neural networks~\cite{werner2020step,butler2023forecast,kallurkar2024cnnlstm}.
+Neither tells the user how often the tip will be enough.
+
+This control is hard to get because the fee market drifts.
+In our 2.7-year Ethereum test period, the monthly 90\% quantile of the tip needed for inclusion within three blocks changed by a factor of \res{eq90Yratio}.
+Over the same period, which includes the Pectra and Fusaka upgrades and a gas-limit increase from \res{eth_gaslimit_first}M to \res{eth_gaslimit_last}M gas, a constant tip tuned beforehand included between \res{emonminconst}\% and \res{emonmaxconst}\% of the decisions in a month, against a 90\% target.
+
+Online conformal prediction offers a different contract.
+Adaptive conformal inference (ACI)~\cite{gibbs2021aci} and quantile tracking~\cite{angelopoulos2023pid} adjust a threshold after each observation and guarantee long-run coverage for any data sequence.
+Two features of fee recommendation are not covered by these methods as such.
+First, the outcome of a tip is known only after the inclusion horizon, so the feedback is delayed.
+Second, a correct average can hide failures in the states that matter most to users.
+In our data, plain quantile tracking reaches 90.00\% inclusion overall, yet only \res{eworstqt}\% of the decisions made while the base fee rises and tips spike.
+
+We propose \emph{regime-conditional quantile tracking} (RCQT), a wrapper for any tip predictor (Fig.~\ref{fig:overview}).
+RCQT keeps one log-scale tracker for each of six observable market states, defined by the EIP-1559 base-fee direction and a tip-spike indicator.
+Our contributions are as follows.
+\begin{itemize}
+\item \textbf{A delay-aware formulation with a public label.} We define a competitive-inclusion label from the \texttt{eth\_feeHistory} RPC method and build it for \res{eth_n_blocks_m}M Ethereum and \res{base_n_blocks_m}M Base blocks.
+\item \textbf{A per-state guarantee.} RCQT keeps the long-run inclusion rate of every state above the target minus a gap that shrinks as $1/N_g$ in the number of decisions $N_g$ of the state (Proposition~\ref{prop:bound}). The bound holds for any fee sequence with bounded scores.
+\item \textbf{Evidence over 2.7 years.} On \res{eth_test_n_m}M test decisions, RCQT reaches 90.0\% in all six states with a mean tip change of \res{etiprelqt}\% relative to plain tracking. Across 18 settings, its worst-state shortfall is at most \res{egridshortmaxrc} percentage points (pp), against \res{egridshortminqt}--\res{egridshortmaxqt}\,pp for plain tracking.
+\item \textbf{Applicability conditions.} On Base, RCQT lowers the worst-state shortfall in all \res{bgridshortwinsklong} settings with horizons of 3 and 10 blocks, while with a 1-block horizon states with a few hundred decisions stay below the target.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_overview.pdf}
+\caption{RCQT closes the inclusion gap in the state where plain tracking fails. (a)~After block $t$, a wallet picks a tip $c_t$ (dashed line). The tip counts as included if it reaches the 25th-percentile tip of at least one of the next $k$ blocks (green), which is known only $k$ blocks later. (b)~RCQT keeps one tracker per market state (base-fee direction $\times$ tip spike) and scales the base prediction $f_t$ by the tracker of the current state. (c)~Ethereum test inclusion rate in the rise+spike state ($k=3$, target 90\%).}
+\label{fig:overview}
+\end{figure}

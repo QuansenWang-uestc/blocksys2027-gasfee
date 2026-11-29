@@ -1,0 +1,30 @@
+\begin{table}[t]
+\caption{Test results in the main setting ($p=25$, $k=3$, target inclusion 90\%). Incl.: realised inclusion rate (\%). Period: largest gap to the target over calendar periods. Spike: inclusion rate in tip-spike states. State: largest gap over the six market states. Short.: largest shortfall below the target over the six states. Gaps in percentage points (pp). Pinball: log-scale pinball loss. Base tips in $10^{6}$\,wei. DtACI: mean over 5 seeds (Short.: seed 0). --: not computed.}
+\label{tab:main}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.25pt}
+\begin{tabular}{l rrrrrrr rrrr}
+\toprule
+& \multicolumn{7}{c}{Ethereum (\res{eth_test_days} days, \res{eth_test_n_m}M decisions)} & \multicolumn{4}{c}{Base (\res{base_test_days} days, \res{base_test_n_m}M)} \\
+\cmidrule(lr){2-8}\cmidrule(lr){9-12}
+Method & Incl. & Period & Spike & State & Short. & Tip (gwei) & Pinball & Incl. & State & Short. & Tip \\
+\midrule
+Geth oracle & \res{egethcov} & \res{egethqgap} & \res{egethspike} & \res{egethsgap} & -- & \res{egethtip} & \res{egethpin} & \res{bgethcov} & \res{bgethsgap} & -- & \res{bgethtipm} \\
+Last block & \res{elastcov} & \res{elastqgap} & \res{elastspike} & \res{elastsgap} & -- & \res{elasttip} & \res{elastpin} & \res{blastcov} & \res{blastsgap} & -- & \res{blasttipm} \\
+Moving average & \res{eemacov} & \res{eemaqgap} & \res{eemaspike} & \res{eemasgap} & -- & \res{eematip} & \res{eemapin} & \res{bemacov} & \res{bemasgap} & -- & \res{bematipm} \\
+Constant tip & \res{econstcov} & \res{econstqgap} & \res{econstspike} & \res{econstsgap} & -- & \res{econsttip} & \res{econstpin} & \res{bconstcov} & \res{bconstsgap} & -- & \res{bconsttipm} \\
+\midrule
+Rolling quantile & \res{erollqcov} & \res{erollqqgap} & \res{erollqspike} & \res{erollqsgap} & \res{erollqshort} & \res{erollqtip} & \res{erollqpin} & \res{brollqcov} & \res{brollqsgap} & \res{brollqshort} & \res{brollqtipm} \\
+Linear QR & \res{elqrrawcov} & \res{elqrrawqgap} & \res{elqrrawspike} & \res{elqrrawsgap} & -- & \res{elqrrawtip} & \res{elqrrawpin} & \res{blqrrawcov} & \res{blqrrawsgap} & -- & \res{blqrrawtipm} \\
+GBM (static) & \res{egbmrawcov} & \res{egbmrawqgap} & \res{egbmrawspike} & \res{egbmrawsgap} & -- & \res{egbmrawtip} & \res{egbmrawpin} & \res{bgbmrawcov} & \res{bgbmrawsgap} & -- & \res{bgbmrawtipm} \\
+Split conformal & \res{esplitconfcov} & \res{esplitconfqgap} & \res{esplitconfspike} & \res{esplitconfsgap} & \res{esplitconfshort} & \res{esplitconftip} & \res{esplitconfpin} & \res{bsplitconfcov} & \res{bsplitconfsgap} & \res{bsplitconfshort} & \res{bsplitconftipm} \\
+\midrule
+ACI & \res{eacicov} & \res{eaciqgap} & \res{eacispike} & \res{eacisgap} & \res{eacishort} & \res{eacitip} & \res{eacipin} & \res{bacicov} & \res{bacisgap} & \res{bacishort} & \res{bacitipm} \\
+DtACI & \res{edtacicov} & \res{edtaciqgap} & \res{edtacispike} & \res{edtacisgap} & \res{edtacis0short} & \res{edtacitip} & \res{edtacipin} & \res{bdtacicov} & \res{bdtacisgap} & \res{bdtacis0short} & \res{bdtacitipm} \\
+QT & \res{eqtcov} & \res{eqtqgap} & \res{eqtspike} & \res{eqtsgap} & \res{eqtshort} & \res{eqttip} & \res{eqtpin} & \res{bqtcov} & \res{bqtsgap} & \res{bqtshort} & \res{bqttipm} \\
+\midrule
+\textbf{RCQT (ours)} & \res{erc6qtcov} & \res{erc6qtqgap} & \res{erc6qtspike} & \res{erc6qtsgap} & \res{erc6qtshort} & \res{erc6qttip} & \res{erc6qtpin} & \res{brc6qtcov} & \res{brc6qtsgap} & \res{brc6qtshort} & \res{brc6qttipm} \\
+\bottomrule
+\end{tabular}
+\end{table}

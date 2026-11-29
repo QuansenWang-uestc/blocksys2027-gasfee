@@ -1,0 +1,19 @@
+# 2026-11-19T07:27:33.280658+00:00 chain=eth
+18001023	https://eth.drpc.org	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+18001023	https://rpc.mevblocker.io	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+18001023	https://eth-pokt.nodies.app	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+18001023	https://mainnet.gateway.tenderly.co	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+18001023	https://api.zan.top/eth-mainnet	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+18001023	https://eth.meowrpc.com	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+21001023	https://eth.drpc.org	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+21001023	https://rpc.mevblocker.io	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+21001023	https://eth-pokt.nodies.app	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+21001023	https://mainnet.gateway.tenderly.co	no-response
+21001023	https://api.zan.top/eth-mainnet	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+21001023	https://eth.meowrpc.com	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://eth.drpc.org	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://rpc.mevblocker.io	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://eth-pokt.nodies.app	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://mainnet.gateway.tenderly.co	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://api.zan.top/eth-mainnet	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
+26001023	https://eth.meowrpc.com	basefee_equal=True gasused_equal=True reward_mismatches=0/18432
