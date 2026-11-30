@@ -1,0 +1,126 @@
+{
+ "args": {
+  "arr": "data/r3_eth_w.npz",
+  "lo": 19600000,
+  "hi": 20600000,
+  "K": 3,
+  "alpha": 0.1,
+  "outdir": "results/dev2_A",
+  "tr": 750000,
+  "every": 250000,
+  "stride": 5,
+  "eta": 0.05,
+  "feat": "rich",
+  "pct": 5,
+  "shared_theta": false,
+  "policies": "immediate,dip,threshold,lsm,oracle"
+ },
+ "segments": [
+  {
+   "seg": 0,
+   "first_block": 19600000,
+   "last_block": 19849999,
+   "delta": [
+    0.0,
+    2.3428,
+    0.1297,
+    0.0
+   ],
+   "threshold": [
+    2,
+    -0.029999999999999888
+   ],
+   "sec": 38.4
+  },
+  {
+   "seg": 1,
+   "first_block": 19850000,
+   "last_block": 20099999,
+   "delta": [
+    0.0,
+    3.0004,
+    0.7612,
+    0.0
+   ],
+   "threshold": [
+    2,
+    -0.024999999999999883
+   ],
+   "sec": 41.9
+  },
+  {
+   "seg": 2,
+   "first_block": 20100000,
+   "last_block": 20349999,
+   "delta": [
+    0.0,
+    3.2088,
+    0.9146,
+    0.0
+   ],
+   "threshold": [
+    2,
+    -0.024999999999999883
+   ],
+   "sec": 22.0
+  },
+  {
+   "seg": 3,
+   "first_block": 20350000,
+   "last_block": 20599999,
+   "delta": [
+    0.0,
+    3.2387,
+    0.2578,
+    0.0
+   ],
+   "threshold": [
+    2,
+    -0.00999999999999987
+   ],
+   "sec": 18.2
+  }
+ ],
+ "policies": {
+  "immediate": {
+   "miss": 0.1,
+   "tip_mean": 0.0024912232501469998,
+   "base_mean": 8.053754356721619,
+   "cost_mean": 8.056245579971764,
+   "delay_mean": 1.3792377777777778,
+   "saving_vs_immediate_pct": 0.0
+  },
+  "dip": {
+   "miss": 0.099974,
+   "tip_mean": 0.01517201971139,
+   "base_mean": 8.019920593555485,
+   "cost_mean": 8.035092613266874,
+   "delay_mean": 1.8587440807265567,
+   "saving_vs_immediate_pct": 0.2625660612615488
+  },
+  "threshold": {
+   "miss": 0.099976,
+   "tip_mean": 0.042535484808462004,
+   "base_mean": 7.991090015500033,
+   "cost_mean": 8.033625500308496,
+   "delay_mean": 2.3556049616454673,
+   "saving_vs_immediate_pct": 0.2807769380752556
+  },
+  "lsm": {
+   "miss": 0.099977,
+   "tip_mean": 0.030052967085183003,
+   "base_mean": 7.978138961679222,
+   "cost_mean": 8.008191928764404,
+   "delay_mean": 2.310124296823526,
+   "saving_vs_immediate_pct": 0.5964769908060275
+  },
+  "oracle": {
+   "miss": 0.099994,
+   "tip_mean": 0.023882876276993,
+   "base_mean": 7.896895085370283,
+   "cost_mean": 7.920777961647276,
+   "delay_mean": 2.1350457663615576,
+   "saving_vs_immediate_pct": 1.6815229498622464
+  }
+ }
+}

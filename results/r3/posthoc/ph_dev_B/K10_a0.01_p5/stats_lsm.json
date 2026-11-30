@@ -1,0 +1,53 @@
+{
+ "method": "lsm",
+ "n_decisions": 1000000,
+ "n_days": 139,
+ "first_block": 23000000,
+ "last_block": 23999999,
+ "miss": 0.010004,
+ "cost_mean": 0.680465177335311,
+ "comparisons": {
+  "immediate": {
+   "saving_pct": 2.808370607952193,
+   "ci95_pct": [
+    2.648448971995236,
+    2.9331729939940807
+   ],
+   "p_boot": 0.0005,
+   "day_win_share": 1.0,
+   "baseline_cost_mean": 0.700127347994627,
+   "baseline_miss": 0.009995,
+   "base_saving_pct": 2.857364265855933,
+   "tip_change_pct": 58.12391963695398,
+   "p_holm": 0.0015
+  },
+  "dip": {
+   "saving_pct": 4.733611457458009,
+   "ci95_pct": [
+    2.527239234344102,
+    9.033325022370866
+   ],
+   "p_boot": 0.0005,
+   "day_win_share": 1.0,
+   "baseline_cost_mean": 0.714276239233571,
+   "baseline_miss": 0.01001,
+   "base_saving_pct": 2.7072747166710043,
+   "tip_change_pct": -94.36725791404051,
+   "p_holm": 0.0015
+  },
+  "threshold": {
+   "saving_pct": 4.7186445020109495,
+   "ci95_pct": [
+    2.8687015475543842,
+    7.594014341641472
+   ],
+   "p_boot": 0.0005,
+   "day_win_share": 1.0,
+   "baseline_cost_mean": 0.7141640395215321,
+   "baseline_miss": 0.009964,
+   "base_saving_pct": 2.4810690315195005,
+   "tip_change_pct": -94.85829494326835,
+   "p_holm": 0.0015
+  }
+ }
+}

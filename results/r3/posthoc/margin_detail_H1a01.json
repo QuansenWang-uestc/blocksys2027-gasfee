@@ -1,0 +1,79 @@
+{
+ "tag": "H1a01",
+ "rundir": "results/r3/posthoc/ph_H1/K10_a0.01_p5",
+ "day": "2023-11-15",
+ "policies": {
+  "immediate": {
+   "share_incl_at_margin": 0.2305838945693642,
+   "by_h": {
+    "h=K": {
+     "share_of_inclusions": 1.0,
+     "margin_share": 0.2305838945693642
+    },
+    "h=2..K-1": {
+     "share_of_inclusions": 0.0,
+     "margin_share": null
+    },
+    "h=1": {
+     "share_of_inclusions": 0.0,
+     "margin_share": null
+    }
+   },
+   "first_pending_block_share": 0.7481228090613515,
+   "margin_share_first_block": 0.22539746493597004,
+   "margin_share_later_block": 0.2459885697282157,
+   "mean_gasused_before_broadcast": 0.5037296701577997,
+   "median_tip_over_R5_incl": 1.2336382723796506
+  },
+  "threshold": {
+   "share_incl_at_margin": 0.3525311843558261,
+   "by_h": {
+    "h=K": {
+     "share_of_inclusions": 0.3165075150804665,
+     "margin_share": 0.3682674302628616
+    },
+    "h=2..K-1": {
+     "share_of_inclusions": 0.5015215904540821,
+     "margin_share": 0.4688320822849272
+    },
+    "h=1": {
+     "share_of_inclusions": 0.18197089446545148,
+     "margin_share": 0.004629111470257735
+    }
+   },
+   "first_pending_block_share": 0.7749170365584969,
+   "margin_share_first_block": 0.3273768817489733,
+   "margin_share_later_block": 0.439132574948695,
+   "mean_gasused_before_broadcast": 0.38080224934346263,
+   "median_tip_over_R5_incl": 1.1691758155975553
+  },
+  "lsm": {
+   "share_incl_at_margin": 0.3210915637818176,
+   "by_h": {
+    "h=K": {
+     "share_of_inclusions": 0.10404560470222117,
+     "margin_share": 0.4302145768166212
+    },
+    "h=2..K-1": {
+     "share_of_inclusions": 0.853707316874473,
+     "margin_share": 0.3233092859255866
+    },
+    "h=1": {
+     "share_of_inclusions": 0.042247078423305814,
+     "margin_share": 0.0075301059614142326
+    }
+   },
+   "first_pending_block_share": 0.7699553158642938,
+   "margin_share_first_block": 0.2955506367418455,
+   "margin_share_later_block": 0.4065765756194645,
+   "mean_gasused_before_broadcast": 0.3811956523039873,
+   "median_tip_over_R5_incl": 1.1992408309197784
+  }
+ },
+ "wallet_p50": {
+  "proxy_miss": 6.49245906927978e-05,
+  "share_incl_at_margin": 0.03620889976323166,
+  "adj_miss_ever": 6.709940045802e-05,
+  "adj_miss_all": 7.020535756154879e-05
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "H1": {
+  "file": "data/r3_holdout_merge_w.npz",
+  "first": 15537394,
+  "last": 18799857,
+  "n": 3262464,
+  "sha256": "7c4ed1e847a771441e4245b4103479cf7e50069093f8997e73c7298e4413b18a"
+ },
+ "H2": {
+  "file": "data/r3_holdout_tail_w.npz",
+  "tail_first": 26445184,
+  "last": 26517887,
+  "n_tail": 72704,
+  "sha256": "4bf2e9245a0a7a13fdabcf02d98dfb86dc573eea9f6c65ee6eb99c8c25fd9259"
+ },
+ "dev_overlap": "none (H1 ends before 18,800,000; tail starts at 26,445,184)"
+}

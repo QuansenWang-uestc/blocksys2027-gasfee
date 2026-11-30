@@ -1,35 +1,30 @@
 \section{Introduction}\label{sec:intro}
 
-Every Ethereum transaction carries a priority fee, or tip, that goes to the block producer.
-Since EIP-1559, the protocol sets a base fee for each block, and the tip orders transactions when blocks are full~\cite{roughgarden2020tfm,liu2022eip1559}.
-A wallet must therefore answer one question for its user: which tip is enough for inclusion within the next few blocks?
-Clients answer it with percentile rules, such as the 60th percentile of the lowest tips in the last 20 blocks in geth, and research systems forecast fees with neural networks~\cite{werner2020step,butler2023forecast,kallurkar2024cnnlstm}.
-Neither tells the user how often the tip will be enough.
+An Ethereum transaction pays two fees per unit of gas: a base fee set by the protocol and a tip chosen by the sender~\cite{buterin2019eip1559}.
+Wallets treat the base fee as given: they broadcast at once and spend their effort on the tip~\cite{werner2020step}. Yet the base fee is \res{phWH1_p50_baseshare}\% of what a wallet pays in our held-out data when it broadcasts at once with the median recent tip.
 
-This control is hard to get because the fee market drifts.
-In our 2.7-year Ethereum test period, the monthly 90\% quantile of the tip needed for inclusion within three blocks changed by a factor of \res{eq90Yratio}.
-Over the same period, which includes the Pectra and Fusaka upgrades and a gas-limit increase from \res{eth_gaslimit_first}M to \res{eth_gaslimit_last}M gas, a constant tip tuned beforehand included between \res{emonminconst}\% and \res{emonmaxconst}\% of the decisions in a month, against a 90\% target.
+This leaves money on the table, because the base fee is predictable over a few blocks.
+The base fee of the next block is known exactly as soon as the current block is sealed, and the EIP-1559 update rule makes it oscillate: full blocks raise it, the higher price empties the next blocks, and it falls again~\cite{reijsbergen2021honeymoon,leonardos2021dynamical}.
+In our data, consecutive log changes of the base fee have a correlation of \res{H1_acf1} (Fig.~S2(a) in the supplement).
+For a transfer that must land within ten blocks (two minutes), the cheapest of these blocks costs \res{H1_oracle_base_K10}\% less in base fee than the next block, on average.
 
-Online conformal prediction offers a different contract.
-Adaptive conformal inference (ACI)~\cite{gibbs2021aci} and quantile tracking~\cite{angelopoulos2023pid} adjust a threshold after each observation and guarantee long-run coverage for any data sequence.
-Two features of fee recommendation are not covered by these methods as such.
-First, the outcome of a tip is known only after the inclusion horizon, so the feedback is delayed.
-Second, a correct average can hide failures in the states that matter most to users.
-In our data, plain quantile tracking reaches 90.00\% inclusion overall, yet only \res{eworstqt}\% of the decisions made while the base fee rises and tips spike.
+Capturing this saving is harder than it looks, because the transaction must still meet its deadline.
+A user who waits has fewer blocks left, so the tip must clear the remaining blocks' thresholds with high probability, and these thresholds have heavy tails: the tip needed with one block left is \res{H1_tipmult_h1} times the tip needed with ten blocks left.
+A rule that simply waits for a dip in the base fee is therefore no cheaper than broadcasting immediately on our held-out data (\res{J1_dip_sav}\%), while a hindsight oracle saves \res{J1_oracle_sav}\%.
 
-We propose \emph{regime-conditional quantile tracking} (RCQT), a wrapper for any tip predictor (Fig.~\ref{fig:overview}).
-RCQT keeps one log-scale tracker for each of six observable market states, defined by the EIP-1559 base-fee direction and a tip-spike indicator.
-Our contributions are as follows.
+We present \textbf{Ebb}, which rides the ebb of the base fee and handles low cost and the deadline with two separate mechanisms.
+A \emph{value-of-waiting} model, learned from public fee history with least-squares Monte Carlo~\cite{longstaff2001lsm}, decides when to broadcast and plans with the full cost, including the tip that the remaining horizon will require.
+A set of \emph{per-horizon deadline calibrators} sets the tip. For any broadcast policy, they keep the long-run miss rate of each horizon at most $\alpha$ plus a vanishing term, as measured by the inclusion rule that feeds them, provided a bounded tip offset always suffices for inclusion.
+Ebb needs only \texttt{eth\_feeHistory} and no protocol change.
+
+We froze every design choice on three years of development data and then tested Ebb once on data that were never used before.
+On the post-Merge period (\res{H1_n_dec_m}M decisions over \res{H1_days} days) with a deadline of ten blocks and $\alpha=0.1$, Ebb lowers the mean per-gas cost by \res{J1_lsm_sav}\% against immediate broadcast with the same tip rule and by \res{J1_vs_threshold_sav}\% [\res{J1_vs_threshold_lo}, \res{J1_vs_threshold_hi}] against the best tuned timing rule, on \res{J1_vs_threshold_daywin}\% of days, at a miss rate of \res{J1_lsm_miss}\%.
+Post hoc, against a wallet that broadcasts at once with the median recent tip and almost never misses, Ebb at $\alpha=0.01$ is \res{phWH1_p50_svs}\% [\res{phWH1_p50_slo}, \res{phWH1_p50_shi}] cheaper.
+In absolute terms the timing saving is modest (\$\res{phJ1_usd_tx} per plain transfer at 2023 prices, \$\res{phJ4_usd_tx} at late-2026 fees, for \res{phJ1_delay_s}~s of extra latency); it matters for senders who move a lot of gas and can wait a minute (Sect.~\ref{sec:discussion}).
+
+\paragraph{Contributions.}
 \begin{itemize}
-\item \textbf{A delay-aware formulation with a public label.} We define a competitive-inclusion label from the \texttt{eth\_feeHistory} RPC method and build it for \res{eth_n_blocks_m}M Ethereum and \res{base_n_blocks_m}M Base blocks.
-\item \textbf{A per-state guarantee.} RCQT keeps the long-run inclusion rate of every state above the target minus a gap that shrinks as $1/N_g$ in the number of decisions $N_g$ of the state (Proposition~\ref{prop:bound}). The bound holds for any fee sequence with bounded scores.
-\item \textbf{Evidence over 2.7 years.} On \res{eth_test_n_m}M test decisions, RCQT reaches 90.0\% in all six states with a mean tip change of \res{etiprelqt}\% relative to plain tracking. Across 18 settings, its worst-state shortfall is at most \res{egridshortmaxrc} percentage points (pp), against \res{egridshortminqt}--\res{egridshortmaxqt}\,pp for plain tracking.
-\item \textbf{Applicability conditions.} On Base, RCQT lowers the worst-state shortfall in all \res{bgridshortwinsklong} settings with horizons of 3 and 10 blocks, while with a 1-block horizon states with a few hundred decisions stay below the target.
+\item \textbf{Problem.} Deadline-constrained transaction timing under EIP-1559 as optimal stopping with a known current price; naive waiting loses most of the saving once the deadline is enforced (Sects.~\ref{sec:problem},~\ref{sec:results}).
+\item \textbf{Mechanism.} A learned value of waiting that plans with horizon-dependent tips, and per-horizon calibrators whose long-run miss rate under the feedback inclusion rule is at most $\alpha$ plus a vanishing term for any broadcast policy (Sect.~\ref{sec:method}).
+\item \textbf{Evaluation.} A pre-specified, single-shot test on two held-out periods, and separate post-hoc checks of stricter targets, wallet and mempool baselines and the proxy (Sects.~\ref{sec:setup},~\ref{sec:results}).
 \end{itemize}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_overview.pdf}
-\caption{RCQT closes the inclusion gap in the state where plain tracking fails. (a)~After block $t$, a wallet picks a tip $c_t$ (dashed line). The tip counts as included if it reaches the 25th-percentile tip of at least one of the next $k$ blocks (green), which is known only $k$ blocks later. (b)~RCQT keeps one tracker per market state (base-fee direction $\times$ tip spike) and scales the base prediction $f_t$ by the tracker of the current state. (c)~Ethereum test inclusion rate in the rise+spike state ($k=3$, target 90\%).}
-\label{fig:overview}
-\end{figure}

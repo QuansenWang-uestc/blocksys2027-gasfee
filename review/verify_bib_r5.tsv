@@ -1,0 +1,38 @@
+key	status	sim	source	year	matched_title	note
+gibbs2021aci	OK	1.00	arXiv(DataCite)	2021	Adaptive Conformal Inference Under Distribution Shift	
+gibbs2024dtaci	CHECK	1.00	arXiv(DataCite)	2022	Conformal Inference for Online Prediction with Arbitrary Distribution Shifts	year 2024 vs 2022
+angelopoulos2023pid	OK	1.00	arXiv(DataCite)	2023	Conformal PID Control for Time Series Prediction	
+angelopoulos2024decaying	OK	1.00	arXiv(DataCite)	2024	Online conformal prediction with decaying step sizes	
+elhalabi2026delayed	OK	1.00	arXiv(DataCite)	2026	Adaptive Conformal Inference Under Delayed Feedback: Coverage Guarantees and a Delay-to-Memory Diagnostic	
+vovk2005alrw	OK	1.00	Crossref-DOI	2005	Algorithmic Learning in a Random World	
+werner2020step	OK	1.00	Crossref-DOI	2020	Step on the Gas? A Better Approach for Recommending the Ethereum Gas Price	
+liu2022eip1559	OK	1.00	OpenAlex	2022	Empirical Analysis of EIP-1559: Transaction Fees, Waiting Times, and Consensus Security	
+reijsbergen2021honeymoon	OK	1.00	Crossref-DOI	2021	Transaction Fees on a Honeymoon: Ethereum's EIP-1559 One Month Later	
+leonardos2021dynamical	OK	1.00	Crossref-DOI	2021	Dynamical analysis of the EIP-1559 Ethereum fee market	
+roughgarden2020tfm	OK	1.00	arXiv(DataCite)	2020	Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559	
+laurent2022optim	OK	1.00	Crossref-DOI	2022	Transaction fees optimization in the Ethereum blockchain	
+butler2023forecast	OK	1.00	Crossref-DOI	2023	Blockchain Transaction Fee Forecasting: A Comparison of Machine Learning Methods	
+kallurkar2024cnnlstm	OK	1.00	Crossref-DOI	2024	A Hybrid CNN–LSTM Model for Transaction Fee Forecasting in Post EIP-1559 Ethereum	
+heimbach2023pbs	OK	1.00	Crossref-DOI	2023	Ethereum's Proposer-Builder Separation: Promises and Realities	
+daian2020flash	OK	1.00	Crossref-DOI	2020	Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability	
+friedman2001greedy	OK	1.00	Crossref-DOI	2001	Greedy function approximation: A gradient boosting machine.	
+pedregosa2011sklearn	OK	1.00	arXiv(DataCite)	2012	Scikit-learn: Machine Learning in Python	
+thibault2022rollups	OK	1.00	Crossref-DOI	2022	Blockchain Scaling Using Rollups: A Comprehensive Survey	
+longstaff2001lsm	OK	1.00	Crossref-DOI	2001	Valuing American Options by Simulation: A Simple Least-Squares Approach	
+tsitsiklis2001regression	OK	1.00	Crossref-DOI	2001	Regression methods for pricing complex American-style options	
+ferreira2021dynamic	OK	1.00	Crossref-DOI	2021	Dynamic posted-price mechanisms for the blockchain transaction-fee market	
+ferguson1989secretary	OK	1.00	Crossref-DOI	1989	Who Solved the Secretary Problem?	
+crapis2023optimal	OK	1.00	arXiv(DataCite)	2023	Optimal Dynamic Fees for Blockchain Resources	
+peakshaving2026	OK	1.00	arXiv(DataCite)	2026	Intraday Gas Fee Heterogeneity on Ethereum: Evidence from Operational Firms	
+workload2022adaptive	OK	1.00	arXiv(DataCite)	2022	Enabling Cost-Effective Blockchain Applications via Workload-Adaptive Transaction Execution	
+azouvi2023basefee	OK	1.00	arXiv(DataCite)	2023	Base Fee Manipulation In Ethereum's EIP-1559 Transaction Fee Mechanism	
+buterin2019eip1559	WEB	1.00				software/dataset URL: verify link manually
+flashbots2023dumpster	WEB	1.00				software/dataset URL: verify link manually
+babaioff2025patient	OK	1.00	Crossref-DOI	2025	On the Welfare of EIP-1559 with Patient Bidders	
+bertsimas1998execution	OK	1.00	Crossref-DOI	1998	Optimal control of execution costs	
+almgren2001execution	OK	1.00	Crossref-DOI	2001	Optimal execution of portfolio transactions	
+baron2023publishing	OK	1.00	arXiv(DataCite)	2023	Optimal Publishing Strategies on a Base Layer	
+crapis2023eip4844	OK	1.00	arXiv(DataCite)	2023	EIP-4844 Economics and Rollup Strategies	
+huang2024blob	OK	1.00	arXiv(DataCite)	2024	A First Look at Ethereum Blob Revolution: Market, Strategies, and Optimality	
+zhang2023waiting	OK	1.00	arXiv(DataCite)	2023	Understand Waiting Time in Transaction Fee Mechanism: An Interdisciplinary Perspective	
+bastani2022multivalid	OK	1.00	Crossref	2022	Practical Adversarial Multivalid Conformal Prediction	

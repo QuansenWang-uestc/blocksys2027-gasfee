@@ -1,27 +1,29 @@
 \section{Problem Formulation}\label{sec:problem}
 
-\paragraph{Decision.}
-Time $t$ means the moment right after block $t$ is sealed.
-At this moment, a wallet observes the fee history up to block $t$, including the base fee of block $t+1$, which EIP-1559 fixes in advance.
-It must choose a tip $c_t \ge 0$ (in wei) for a transaction that should be included within the next $k$ blocks.
-We call $k$ the \emph{inclusion horizon} and $1-\alpha$ the \emph{target inclusion rate}; a wallet can offer several such tiers.
+\paragraph{Fees under EIP-1559.}
+Every Ethereum block $i$ has a base fee $b_i$ per unit of gas.
+The protocol sets $b_{i+1}$ from $b_i$ and the gas used by block $i$ (up to $\pm$12.5\%)~\cite{buterin2019eip1559}, so $b_{i+1}$ is known as soon as block $i$ is sealed.
+A transaction also names a priority fee (tip) $c$; if it enters block $i$ and its fee cap does not bind, the sender pays $b_i + c$ per unit of gas.
 
-\paragraph{Inclusion proxy from public data.}
-Public nodes keep no mempool history, so we cannot observe which pending transactions were skipped.
-We therefore use a proxy that needs only the \texttt{eth\_feeHistory} RPC method.
-For block $b$, let $R^{(p)}_b$ be the gas-weighted $p$-th percentile of its effective tips (the \texttt{reward} field).
-The label is
-\begin{equation}
-  Y_t = \min_{j=1,\dots,k} R^{(p)}_{t+j},
-  \label{eq:label}
+\paragraph{Deadline-constrained transactions.}
+A user decides after block $t$ is sealed; the transaction must enter one of the next $K$ blocks, for at least a fraction $1-\alpha$ of transactions in the long run.
+At each step $j=1,\dots,K$ the user sees $b_{t+j}$ and can broadcast or keep waiting.
+Once broadcast, the transaction stays pending with its tip until it is included or the deadline passes.
+The user's per-gas cost is $b_i + c$, where $i$ is the inclusion block.
+
+\paragraph{Competitive-inclusion proxy.}
+Public nodes do not keep pending transactions, so we cannot replay real inclusion for counterfactual tips and use a public proxy instead: a transaction with tip $c$ that is pending at block $i$ is included in block $i$ if $c \ge R^{(5)}_i$.
+Here $R^{(5)}_i$ is the 5th gas-weighted percentile of the tips paid in block $i$, as returned by \texttt{eth\_feeHistory}; we chose the 5th percentile against real inclusion data (Sect.~\ref{sec:proxy}).
+The proxy affects only the tip; the base fee, the larger part of the cost, is set by the protocol and needs no proxy.
+
+\paragraph{Objective.}
+A policy $\pi$ chooses the broadcast step $j^\star_t$ and the tip $c_t$; $e_t\in\{0,1\}$ indicates that transaction $t$ misses its deadline.
+A missed transaction is charged the cost of block $t{+}K{+}1$, so a policy cannot hide expensive cases by missing them.
+We want
+\begin{equation}\label{eq:obj}
+\min_\pi\ \frac{1}{T}\sum_{t=1}^{T} \bigl(b_{i_t} + c_t\bigr)
+\quad\text{s.t.}\quad \limsup_{T\to\infty}\frac{1}{T}\sum_{t=1}^{T} e_t \le \alpha ,
 \end{equation}
-and the tip $c_t$ is \emph{competitively included within $k$ blocks} if $c_t \ge Y_t$.
-In words, the tip ranks at or above the cheapest $p\%$ of the gas in at least one of the next $k$ blocks, so a builder that orders by tip would prefer it over that part of the block.
-We use $p=25$ as the main setting and $p=50$ as a stricter variant; the proxy is not the true inclusion event (Sect.~\ref{sec:discussion}).
-The label $Y_t$ is known only after block $t+k$, so a method that learns from past labels may use only $Y_{t'}$ with $t' \le t-k$ when it chooses $c_t$.
-
-\paragraph{Metrics.}
-A recommender is \emph{valid} on a set of decisions if its inclusion rate on that set is close to $1-\alpha$, which we measure on the whole test period, on calendar periods, on observable market states (Sect.~\ref{sec:method}), and on windows of 300 consecutive blocks.
-For states, we report the largest absolute gap to the target and the largest \emph{shortfall}, defined as $\max_g \max(0, 1-\alpha-\text{rate}_g)$.
-The shortfall counts only under-inclusion, which is the failure that delays users.
-Among valid recommenders, a cheaper one is better, so we report the mean tip and the pinball loss of $\log(c_t+\epsilon)$ at level $1-\alpha$, which rewards both validity and low tips.
+where $i_t$ is the block in which transaction $t$ is included (or $t{+}K{+}1$ if it misses).
+The constraint must hold without distributional assumptions, because fee markets shift abruptly with upgrades and demand shocks.
+The hindsight \emph{oracle} broadcasts at the step with the lowest planned cost; it is a reference for timing policies that share our tip rule, not a bound for every policy.

@@ -1,11 +1,11 @@
 \section{Conclusion}\label{sec:conclusion}
 
-We cast Ethereum priority-fee recommendation as one-sided online conformal prediction with delayed labels from public fee history.
-RCQT wraps any tip predictor and guarantees a long-run inclusion rate in each of six observable states of the EIP-1559 fee market.
-On \res{eth_test_days} days of Ethereum data, its worst-state shortfall stayed at or below \res{egridshortmaxrc}\,pp in all 18 settings with a median tip change of \res{egridtipmed}\%, and it lowered the Base shortfall in all settings with horizons of 3 and 10 blocks.
-Extending the guarantee to the maximum fee and validating the proxy against mempool data are natural next steps.
+The EIP-1559 base fee is known one block ahead and oscillates, so a transaction that may wait a few blocks can pay less.
+Ebb captures this saving under a deadline: it learns the value of waiting from public fee history and enforces the deadline with per-horizon calibrators whose long-run miss bound needs no model of the fees.
+In a single pre-specified test on \res{H1_days} post-Merge days, Ebb lowered the per-gas cost by \res{J1_lsm_sav}\% against immediate broadcast and by \res{J1_vs_threshold_sav}\% against the best tuned timing rule, at the target miss rate; post hoc, it was \res{phWH1_p50_svs}\% cheaper than a typical wallet at a 1\% miss target.
 
 \begin{credits}
+% \subsubsection{\ackname} [Funding: insert grant details here, or leave this line commented out.]
 
 \subsubsection{\discintname} The authors have no competing interests to declare that are relevant to the content of this article.
 

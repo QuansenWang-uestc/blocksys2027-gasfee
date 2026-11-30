@@ -1,0 +1,196 @@
+{
+ "rundir": "results/r3/confirm/H1/K3_a0.1_p5",
+ "K": 3,
+ "alpha": 0.1,
+ "n": 2479800,
+ "n_days": 344,
+ "policies": {
+  "dip": {
+   "miss": 0.10000322606661828,
+   "cost": 28.059274972508913,
+   "miss_topdecile_level": 0.09987698412698413,
+   "miss_topdecile_vol": 0.10022619047619048,
+   "daily_miss_max": 0.11125,
+   "daily_miss_p99": 0.1029361111111111,
+   "daily_miss_p95": 0.1020625,
+   "share_days_above_2alpha": 0.0,
+   "per_horizon": {
+    "1": [
+     0.1350052423582547,
+     0.10001612970673804
+    ],
+    "2": [
+     0.269958867650617,
+     0.1000008962661552
+    ],
+    "3": [
+     0.5950358899911283,
+     0.10000135540841844
+    ]
+   },
+   "worst_horizon_miss": 0.10001612970673804,
+   "miss_shapella": 0.10013888888888889,
+   "miss_may2023": 0.10005201148775468,
+   "cost_pen0.0": 28.059274972508913,
+   "cost_pen0.5": 29.47821809377815,
+   "cost_pen1.0": 30.897161215047408,
+   "cost_pen4.0": 39.41081994266293,
+   "sav_vs_immediate_pen0.0": 0.10690222682850914,
+   "sav_vs_threshold_pen0.0": -0.12769444243845296,
+   "sav_vs_immediate_pen0.5": 0.06242004382802646,
+   "sav_vs_threshold_pen0.5": -0.1254794750551902,
+   "sav_vs_immediate_pen1.0": 0.021989184776960435,
+   "sav_vs_threshold_pen1.0": -0.12346803604146306,
+   "sav_vs_immediate_pen4.0": -0.15986146754631836,
+   "sav_vs_threshold_pen4.0": -0.11444202211232657
+  },
+  "immediate": {
+   "miss": 0.09999959674167272,
+   "cost": 28.089303062983852,
+   "miss_topdecile_level": 0.10003968253968254,
+   "miss_topdecile_vol": 0.1,
+   "daily_miss_max": 0.10111111111111111,
+   "daily_miss_p99": 0.10069444444444445,
+   "daily_miss_p95": 0.10041666666666667,
+   "share_days_above_2alpha": 0.0,
+   "per_horizon": {
+    "3": [
+     1.0,
+     0.09999959674167272
+    ]
+   },
+   "worst_horizon_miss": 0.09999959674167272,
+   "miss_shapella": 0.1,
+   "miss_may2023": 0.09999321589290157,
+   "cost_pen0.0": 28.089303062983852,
+   "cost_pen0.5": 29.49662990309145,
+   "cost_pen1.0": 30.90395674319906,
+   "cost_pen4.0": 39.34791778384476,
+   "sav_vs_immediate_pen0.0": 0.0,
+   "sav_vs_threshold_pen0.0": -0.23484772671649168,
+   "sav_vs_immediate_pen0.5": 0.0,
+   "sav_vs_threshold_pen0.5": -0.18801687910154907,
+   "sav_vs_immediate_pen1.0": 0.0,
+   "sav_vs_threshold_pen1.0": -0.14548921271022586,
+   "sav_vs_immediate_pen4.0": 0.0,
+   "sav_vs_threshold_pen4.0": 0.04534695312923276
+  },
+  "lsm": {
+   "miss": 0.09999556415839987,
+   "cost": 27.938672980462503,
+   "miss_topdecile_level": 0.10000396825396825,
+   "miss_topdecile_vol": 0.10023809523809524,
+   "daily_miss_max": 0.11222222222222222,
+   "daily_miss_p99": 0.10329305555555555,
+   "daily_miss_p95": 0.10180555555555555,
+   "share_days_above_2alpha": 0.0,
+   "per_horizon": {
+    "1": [
+     0.3082305024598758,
+     0.09998299208477791
+    ],
+    "2": [
+     0.4023973707557061,
+     0.10000050106978399
+    ],
+    "3": [
+     0.2893721267844181,
+     0.10000209034469784
+    ]
+   },
+   "worst_horizon_miss": 0.10000209034469784,
+   "miss_shapella": 0.10013888888888889,
+   "miss_may2023": 0.10005201148775468,
+   "cost_pen0.0": 27.938672980462503,
+   "cost_pen0.5": 29.362656338916427,
+   "cost_pen1.0": 30.786639697370305,
+   "cost_pen4.0": 39.330539848093586,
+   "sav_vs_immediate_pen0.0": 0.5362542537406312,
+   "sav_vs_threshold_pen0.0": 0.302665907948485,
+   "sav_vs_immediate_pen0.5": 0.4541995631879958,
+   "sav_vs_threshold_pen0.5": 0.267036655930053,
+   "sav_vs_immediate_pen1.0": 0.3796182048907859,
+   "sav_vs_threshold_pen1.0": 0.23468129571815322,
+   "sav_vs_immediate_pen4.0": 0.044164816666114604,
+   "sav_vs_threshold_pen4.0": 0.08949174239664126
+  },
+  "oracle": {
+   "miss": 0.09999314460843617,
+   "cost": 27.64350840629221,
+   "miss_topdecile_level": 0.09980555555555555,
+   "miss_topdecile_vol": 0.10028571428571428,
+   "daily_miss_max": 0.1111111111111111,
+   "daily_miss_p99": 0.10392777777777777,
+   "daily_miss_p95": 0.10220138888888888,
+   "share_days_above_2alpha": 0.0,
+   "per_horizon": {
+    "1": [
+     0.37859504798774096,
+     0.09998189254825103
+    ],
+    "2": [
+     0.3139567707073151,
+     0.1
+    ],
+    "3": [
+     0.30744818130494395,
+     0.1
+    ]
+   },
+   "worst_horizon_miss": 0.1,
+   "miss_shapella": 0.10055555555555555,
+   "miss_may2023": 0.10004748874968906,
+   "cost_pen0.0": 27.64350840629221,
+   "cost_pen0.5": 29.066703704908413,
+   "cost_pen1.0": 30.489899003524652,
+   "cost_pen4.0": 39.02907079522208,
+   "sav_vs_immediate_pen0.0": 1.5870620061026464,
+   "sav_vs_threshold_pen0.0": 1.3559414584290774,
+   "sav_vs_immediate_pen0.5": 1.4575434535929022,
+   "sav_vs_threshold_pen0.5": 1.2722670022043525,
+   "sav_vs_immediate_pen1.0": 1.3398211210139954,
+   "sav_vs_threshold_pen1.0": 1.1962812035044457,
+   "sav_vs_immediate_pen4.0": 0.81032747494858,
+   "sav_vs_threshold_pen4.0": 0.8553069692575632
+  },
+  "threshold": {
+   "miss": 0.09999677393338173,
+   "cost": 28.023490532521617,
+   "miss_topdecile_level": 0.1002063492063492,
+   "miss_topdecile_vol": 0.1003968253968254,
+   "daily_miss_max": 0.1076388888888889,
+   "daily_miss_p99": 0.10341249999999999,
+   "daily_miss_p95": 0.1020625,
+   "share_days_above_2alpha": 0.0,
+   "per_horizon": {
+    "1": [
+     0.37708242600209696,
+     0.09999048218939588
+    ],
+    "2": [
+     0.136331155738366,
+     0.1000017747593722
+    ],
+    "3": [
+     0.4865864182595371,
+     0.10000024862489713
+    ]
+   },
+   "worst_horizon_miss": 0.1000017747593722,
+   "miss_shapella": 0.10013888888888889,
+   "miss_may2023": 0.10004296601162344,
+   "cost_pen0.0": 28.023490532521617,
+   "cost_pen0.5": 29.441275336036938,
+   "cost_pen1.0": 30.85906013955225,
+   "cost_pen4.0": 39.3657689606443,
+   "sav_vs_immediate_pen0.0": 0.23429748440061404,
+   "sav_vs_threshold_pen0.0": 0.0,
+   "sav_vs_immediate_pen0.5": 0.1876640390321649,
+   "sav_vs_threshold_pen0.5": 0.0,
+   "sav_vs_immediate_pen1.0": 0.1452778491113249,
+   "sav_vs_threshold_pen1.0": 0.0,
+   "sav_vs_immediate_pen4.0": -0.04536752591994819,
+   "sav_vs_threshold_pen4.0": 0.0
+  }
+ }
+}

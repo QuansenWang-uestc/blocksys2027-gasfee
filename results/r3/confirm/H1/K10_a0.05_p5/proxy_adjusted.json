@@ -1,0 +1,36 @@
+{
+ "rundir": "results/r3/confirm/H1/K10_a0.05_p5",
+ "day": "2023-11-15",
+ "policies": {
+  "dip": {
+   "proxy_miss": 0.05002621179127349,
+   "share_incl_at_margin": 0.3569787901491885,
+   "adj_miss_ever": 0.05215855107119012,
+   "adj_miss_all": 0.05555127862270115
+  },
+  "immediate": {
+   "proxy_miss": 0.04999798370836358,
+   "share_incl_at_margin": 0.21234774377444748,
+   "adj_miss_ever": 0.052011421568880285,
+   "adj_miss_all": 0.055249849191488606
+  },
+  "lsm": {
+   "proxy_miss": 0.04999758045003629,
+   "share_incl_at_margin": 0.39172286799987777,
+   "adj_miss_ever": 0.055814335995971416,
+   "adj_miss_all": 0.06435921473927939
+  },
+  "oracle": {
+   "proxy_miss": 0.04999516090007259,
+   "share_incl_at_margin": 0.41741353973262835,
+   "adj_miss_ever": 0.056194803495918974,
+   "adj_miss_all": 0.06528550375339921
+  },
+  "threshold": {
+   "proxy_miss": 0.04999274135010888,
+   "share_incl_at_margin": 0.31979499352244734,
+   "adj_miss_ever": 0.05848720522999611,
+   "adj_miss_all": 0.07106240763384657
+  }
+ }
+}

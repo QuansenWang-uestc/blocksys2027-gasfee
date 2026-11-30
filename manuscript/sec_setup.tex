@@ -1,34 +1,38 @@
 \section{Experimental Setup}\label{sec:setup}
 
 \paragraph{Data.}
-We downloaded \texttt{eth\_feeHistory} responses from public JSON-RPC endpoints in chunks of 1{,}024 blocks, with 18 reward percentiles per block, and cached every raw response with its endpoint and download time.
-For \res{prov_n_chunks} chunks, the \res{prov_n_responses} responses of \res{prov_n_providers} providers showed \res{prov_mismatch} mismatches.
-The Ethereum data cover \res{eth_n_blocks_m}M blocks from \res{eth_first_date} to \res{eth_last_date}, including the Dencun, Pectra and Fusaka upgrades.
-As a layer-2 case, we use \res{base_n_blocks_m}M blocks of the Base rollup from \res{base_first_date} to \res{base_last_date}.
-Block headers show one Base block every \res{base_block_time}\,s in this window, so it spans \res{base_n_days} days.
-On Base, \res{bzeroshare}\% of the test labels are zero, against \res{ezeroshare}\% on Ethereum.
+We downloaded per-block base fees, gas-used ratios and gas-weighted tip percentiles with \texttt{eth\_feeHistory} from public RPC endpoints.
+All design choices were made on the \emph{development} data, blocks \res{dev_first}--\res{dev_last} (December 2023 to November 2026, \res{dev_nblocks_m}M blocks).
+The \emph{held-out} data were downloaded after the design was frozen.
+\textbf{H1, post-Merge}, covers blocks \res{H1_first}--\res{H1_last} (September 2022 to December 2023). The first \res{H1_warm_k} blocks only serve as training history, so \res{H1_n_dec_m}M decisions over \res{H1_days} days (from January 2023) are evaluated. This period predates every development block and includes the Shapella upgrade and the 2023 memecoin congestion.
+\textbf{H2, latest}, covers blocks \res{H2_first}--\res{H2_last}, the \res{H2_days} days that follow the development data (\res{H2_n_dec_k}k decisions).
+Every block is one decision: a user arrives after each block with a deadline of $K$ blocks.
 
-\paragraph{Splits.}
-We split each chain in time.
-On Ethereum, base predictors are fitted on the training split (\res{eth_train_days} days), and all design choices and hyperparameters are selected on the development split (\res{eth_dev_days} days), which ends at the Dencun upgrade.
-The test split covers the following \res{eth_test_days} days (\res{eth_test_n_m}M decisions).
-On Base, the three splits cover \res{base_train_days}, \res{base_dev_days} and \res{base_test_days} days.
-Online methods start 20{,}000 blocks before the development split and run without interruption to the end.
-Every design was fixed on development data before the main test runs.
-The Base test split was evaluated once earlier, in a code test that exposed a tip-rounding bug; we fixed the bug (integer-wei comparison) without changing the design.
+\paragraph{Validating the inclusion proxy.}\label{sec:proxy}
+The Flashbots Mempool Dumpster~\cite{flashbots2023dumpster} records when each public transaction was first seen and where it was included.
+For every EIP-1559 transaction we take the last sealed block before it was first seen, apply the proxy of Sect.~\ref{sec:problem} to its tip and fee cap, and compare the predicted inclusion block with the real one.
+We used two development days (2024-06-12 and 2025-03-12) to choose the percentile and kept a held-out-era day (2023-11-15) for an untouched check.
+Among transactions included at some point, the proxy predicts inclusion within three blocks with \res{px_inck3_min}--\res{px_inck3_max}\% agreement and within one block with \res{px_inck1_min}--\res{px_inck1_max}\% (Table~S2 in the supplement), more often than the 25th percentile used by earlier proxies (with which Ebb still saves \res{abA_p25_lsm_sav}\% and \res{abB_p25_lsm_sav}\% on development data).
+Agreement over all transactions is lower (Sect.~\ref{sec:posthoc}).
 
-\paragraph{Methods.}
-We compare four groups of recommenders.
-(i)~Heuristics: the geth oracle (60th percentile of the 3 lowest tips of each of the last 20 blocks), the $p$-th percentile of the last block, its exponential moving average (half-life 10 blocks), and a constant tip equal to the $(1-\alpha)$ quantile of the labels before the test split.
-We approximate it from the 1st, 2nd and 5th reward percentiles; at \res{gethchk_n} test decision times, it equalled the exact rule from full blocks \res{gethchk_eq} times and was higher otherwise.
-(ii)~A rolling empirical quantile of the last $W$ matured labels.
-(iii)~Static models fitted on the training split: linear quantile regression~\cite{koenker1978regression}, the boosted model, and split conformal calibration~\cite{lei2018distribution} of the boosted model on the development split.
-(iv)~Online wrappers of the boosted model with the same delay handling as RCQT: ACI~\cite{gibbs2021aci} with a window of 1{,}000 matured scores, DtACI~\cite{gibbs2024dtaci} with its published parameters (both cap the threshold at the largest score in the window), and plain quantile tracking (QT).
-Each method's hyperparameter is the grid value with the lowest development pinball loss: $\eta \in \{0.005, 0.01, 0.02, 0.05\}$ for QT and RCQT, $\gamma \in \{0.002, 0.005, 0.01, 0.02\}$ for ACI, and $W \in \{300, 1000, 3000, 10000\}$ for the rolling quantile.
+\paragraph{Baselines.}
+All policies share the tip rule of Eq.~\eqref{eq:tip} and the per-horizon calibrators, so they differ only in when they broadcast.
+\begin{itemize}
+\item \textbf{Immediate}: broadcast at step 1 with the same calibrated tip; it isolates the value of timing.
+\item \textbf{Dip rule}: broadcast at the first step whose base fee is lower than that of the previous block.
+\item \textbf{Threshold rule}: broadcast at the first step where $\log b_{t+j}$ is at least $\tau$ below its exponential moving average. The half-life (2 to 64 blocks) and $\tau$ (from $-0.15$ to $0.05$ in steps of $0.005$) are tuned by grid search on the same training window as Ebb and with the same planning cost. This is the strongest simple rule we found on development data.
+\item \textbf{Oracle}: the step with the lowest planned cost in hindsight (a reference only).
+\end{itemize}
 
-\paragraph{Settings and statistics.}
-The main setting is $p=25$, $k=3$ and $1-\alpha=0.90$.
-We also run all 18 combinations of $p\in\{25,50\}$, $k\in\{1,3,10\}$ and $1-\alpha\in\{0.80,0.90,0.95\}$ on both chains.
-All methods are deterministic except DtACI, which we run with 5 seeds in the main setting and with one seed elsewhere; the other settings also omit linear quantile regression.
-For the main comparisons, we resample days (Ethereum) or hours (Base) in 1{,}000 bootstrap samples and report 95\% intervals and Holm-adjusted $p$-values over the six compared methods.
-Calendar periods are quarters on Ethereum and 6-hour bins on Base.
+\input{tab_main.tex}
+
+\paragraph{Protocol.}
+Once every choice was fixed on development data, we wrote a pre-specification (code hashes, held-out block ranges, five runs, decision rule) and recorded its hash before the held-out data were read.
+It is reproduced in the supplement and released at \suppurl; each held-out run was executed once.
+The primary test (P1) asks whether Ebb has a lower mean per-gas cost than the threshold rule on H1 with $K=10$ and $\alpha=0.1$, with a 95\% bootstrap interval above zero, and whether its miss rate stays at most $\alpha+0.5$ points.
+Secondary runs use $K=3$, $\alpha=0.05$ and H2.
+
+\paragraph{Statistics.}
+We report the relative saving $1-\sum_t \mathrm{cost}^{\text{Ebb}}_t/\sum_t \mathrm{cost}^{\text{base}}_t$ over the same decisions.
+Confidence intervals come from a paired bootstrap over days (7{,}200 blocks, 2{,}000 resamples), which respects the strong serial correlation of fees.
+$p$-values are Holm-corrected over the three baselines.

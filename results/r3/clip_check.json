@@ -1,0 +1,14 @@
+{
+ "H1": {
+  "n_blocks": 2479810,
+  "min_delta": -0.2219,
+  "max_log_ratio": 14.613474301587654,
+  "n_exceed": 3
+ },
+ "H2": {
+  "n_blocks": 72626,
+  "min_delta": 0.0,
+  "max_log_ratio": 7.824445930877618,
+  "n_exceed": 0
+ }
+}

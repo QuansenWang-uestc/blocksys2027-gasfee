@@ -1,0 +1,377 @@
+\documentclass[runningheads,a4paper]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newcommand{\suppurl}{\url{https://github.com/QuansenWang-uestc/blocksys2027-gasfee}}
+\makeatletter
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textcolor{red}{\textsf{TBD}}\fi}
+\makeatother
+\input{numbers.tex}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true}
+
+\raggedbottom
+\begin{document}
+\title{Supplementary Material for ``Ebb: Riding Ethereum's Base-Fee Oscillation to Cut Transaction Costs under a Deadline Guarantee''}
+\titlerunning{Ebb: Supplementary Material}
+\author{Quansen Wang\inst{1}\orcidID{0009-0001-3123-0605} \and Danyang Feng\inst{1}\orcidID{0009-0003-2039-2961} \and Pinjia Lu\inst{1}\orcidID{0009-0008-8214-5655}}
+\authorrunning{Q. Wang et al.}
+\institute{Glasgow College, University of Electronic Science and Technology of China, Chengdu, China\\ \email{\{2024190906015,2024190906023,2024190906033\}@std.uestc.edu.cn}\\ Corresponding author: Quansen Wang}
+\maketitle
+
+This supplement contains the full proof of Proposition~1, the head-to-head tests, proxy validation and ablation tables referred to in the paper, the base-fee oscillation figure, the details of the post-hoc analyses of Sect.~6.3 (``Post-Hoc Robustness Analyses''), including the mempool baselines, the development-window intervals of Table~3, and the pre-specification of the confirmatory test.
+All numbers come from the same \texttt{numbers.tex} file as the paper.
+Everything marked \emph{post hoc} was computed after the confirmatory runs J1--J5; it does not change their results.
+
+\section{Decision Loop of Ebb}
+Algorithm~\ref{alg:ebb} summarises one decision of Ebb (Sect.~4 of the paper).
+
+\begin{algorithm}[H]
+\caption{Ebb, one decision after block $t$ (deadline $K$, target $\alpha$)}\label{alg:ebb}
+\begin{algorithmic}[1]
+\State read the calibrator offsets $\theta_1,\dots,\theta_K$ (current values)
+\For{$j = 1,\dots,K$}
+  \State observe $b_{t+j}$ (known after block $t+j-1$) and features $x_{t+j}$
+  \If{$j = K$ \textbf{or} $m_j(x_{t+j}) \ge 1$}
+     \State $h \gets K-j+1$; broadcast with tip $c = \lceil F_{t+j-1} e^{\delta_h+\theta_h}\rceil$ \Comment{Eq.~(2) of the paper}
+     \State \textbf{break}
+  \EndIf
+\EndFor
+\State when block $t+K$ is sealed: $e \gets 1\{\text{not included}\}$; update $\theta_h$ by Eq.~(3) of the paper
+\end{algorithmic}
+\end{algorithm}
+
+\section{Proof of Proposition 1}\label{sec:sproof}
+We restate the setting. Fix a horizon $h$. Transactions broadcast with horizon $h$ are numbered $n=1,2,\dots$ in the order of their decision blocks; since all of them are broadcast at the same step $j=K-h+1$ and their deadlines pass $K$ blocks after their decision, their feedback arrives in the same order (first in, first out). Let $\vartheta_n$ be the value of $\theta_h$ used for the tip of transaction $n$, and let $e_n\in\{0,1\}$ be its miss indicator under the inclusion rule that provides the feedback (in the paper, the proxy). When the deadline of transaction $n$ passes, $\theta_h \leftarrow \mathrm{clip}_{[-\Theta,\Theta]}(\theta_h+\eta(e_n-\alpha))$. Let $\theta^{(n)}$ denote the value of $\theta_h$ just after this update and $\theta^{(0)}\in[-\Theta,\Theta]$ its initial value.
+
+\emph{Assumptions.} (i) If $\vartheta_n\ge\Theta_0$, then $e_n=0$; moreover $\Theta_0+\eta(K+1)\le\Theta$. (ii) When the update of transaction $n$ is applied, at most $K$ updates of other transactions with horizon $h$ have been applied since transaction $n$ was broadcast. With one decision per block this holds, because those transactions were decided in the $K$ blocks before the decision of $n$ and each block yields at most one decision.
+
+\emph{Step 1: the upper clip never binds.} We show $\theta_h\le\Theta_0+\eta(K+1)$ at all times, by induction over updates. Updates with $e_n=0$ lower $\theta_h$. Consider an update with $e_n=1$. By (i), $\vartheta_n<\Theta_0$. Between the broadcast of $n$ and its update, at most $K$ other updates were applied (ii), each raising $\theta_h$ by at most $\eta(1-\alpha)<\eta$. Hence just before the update $\theta_h<\Theta_0+K\eta$, and just after it $\theta_h<\Theta_0+(K+1)\eta\le\Theta$. So the upper clip is never active.
+
+\emph{Step 2: telescoping.} Since the upper clip never binds and the lower clip can only raise the value, $\theta^{(n)}\ge\theta^{(n-1)}+\eta(e_n-\alpha)$ for every $n$. Summing over $n=1,\dots,N_h$,
+\[
+\eta\sum_{n=1}^{N_h}(e_n-\alpha)\;\le\;\theta^{(N_h)}-\theta^{(0)}\;\le\;\Theta_0+\eta(K+1)+\Theta .
+\]
+Dividing by $\eta N_h$ gives $\frac{1}{N_h}\sum_n e_n\le\alpha+\frac{\Theta_0+\Theta+\eta(K+1)}{\eta N_h}$. Averaging the bounds over horizons, weighted by $N_h$, bounds the overall miss rate in the same way. $\square$
+
+\emph{Remarks.} The delay enters only through (ii); if up to $M$ transactions of a horizon can await feedback, $K$ is replaced by $M$. The statement is about the inclusion rule that generates $e_n$: with proxy feedback it bounds proxy misses, and with real feedback from a wallet's own transactions it bounds real misses over those transactions, provided (i) holds for real inclusion. Since $\Theta_0+\eta(K+1)\le\Theta$, the slack is at most $2\Theta/(\eta N_h)$.
+
+\section{Head-to-Head Tests of the Confirmatory Runs}
+The paper reports these intervals in the text; Table~\ref{tab:sh2h} collects them.
+
+\begin{table}[H]
+\centering
+\caption{Head-to-head on held-out data: relative cost saving of Ebb over each baseline (\%), 95\% paired day-block bootstrap interval, and the share of days on which Ebb is cheaper. $p$-values are Holm-corrected over the three baselines; ``$<$0.002'' means that no bootstrap draw crossed zero.}
+\label{tab:sh2h}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Run & vs. & Saving [95\% CI] & $p$ & Days cheaper \\
+\midrule
+J1 (primary) & Threshold & \res{J1_vs_threshold_sav} [\res{J1_vs_threshold_lo}, \res{J1_vs_threshold_hi}] & \res{J1_vs_threshold_p} & \res{J1_vs_threshold_daywin}\% \\
+ & Dip & \res{J1_vs_dip_sav} [\res{J1_vs_dip_lo}, \res{J1_vs_dip_hi}] & \res{J1_vs_dip_p} & \res{J1_vs_dip_daywin}\% \\
+ & Immediate & \res{J1_vs_immediate_sav} [\res{J1_vs_immediate_lo}, \res{J1_vs_immediate_hi}] & \res{J1_vs_immediate_p} & \res{J1_vs_immediate_daywin}\% \\
+\midrule
+J2 & Threshold & \res{J2_vs_threshold_sav} [\res{J2_vs_threshold_lo}, \res{J2_vs_threshold_hi}] & \res{J2_vs_threshold_p} & \res{J2_vs_threshold_daywin}\% \\
+J3 & Threshold & \res{J3_vs_threshold_sav} [\res{J3_vs_threshold_lo}, \res{J3_vs_threshold_hi}] & \res{J3_vs_threshold_p} & \res{J3_vs_threshold_daywin}\% \\
+J4 & Threshold & \res{J4_vs_threshold_sav} [\res{J4_vs_threshold_lo}, \res{J4_vs_threshold_hi}] & \res{J4_vs_threshold_p} & \res{J4_vs_threshold_daywin}\% \\
+J5 & Threshold & \res{J5_vs_threshold_sav} [\res{J5_vs_threshold_lo}, \res{J5_vs_threshold_hi}] & \res{J5_vs_threshold_p} & \res{J5_vs_threshold_daywin}\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Stability over Time and Broadcast Steps}
+Fig.~\ref{fig:time} shows the saving of each policy in 30-day bins of the primary run and the distribution of broadcast steps (Sect.~6.2 of the paper).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_time.pdf}
+\caption{Primary held-out run (J1, $K=10$). (a) Saving against immediate broadcast in 30-day bins. (b) Step at which each policy broadcasts.}
+\label{fig:time}
+\end{figure}
+
+\section{Proxy Validation}
+
+\begin{table}[H]
+\centering
+\caption{Proxy validation against real inclusion (Mempool Dumpster, public EIP-1559 transactions). Agreement (\%) between ``the proxy predicts inclusion within $k$ blocks'' and ``included within $k$ blocks'', over all transactions and over transactions that were included at some point. Brackets: the 25th-percentile threshold used by earlier proxies. The first two days were used to choose the percentile. The 2023 archive does not record the transaction type, so all types are used for that day.}
+\label{tab:sproxy}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrcccccc@{}}
+\toprule
+ & & Ever & \multicolumn{3}{c}{All transactions} & \multicolumn{3}{c}{Included at some point} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Day (role) & Txs & incl.\,\% & $k{=}1$ & $k{=}3$ & $k{=}10$ & $k{=}1$ & $k{=}3$ & $k{=}10$ \\
+\midrule
+2024-06-12 (dev.) & \res{px_20240612_p5_n} & \res{px_20240612_ever} & \res{px_20240612_p5_k1_agree} & \res{px_20240612_p5_k3_agree} & \res{px_20240612_p5_k10_agree} & \res{px_20240612_p5_inck1_agree} [\res{px_20240612_p25_inck1_agree}] & \res{px_20240612_p5_inck3_agree} & \res{px_20240612_p5_inck10_agree} \\
+2025-03-12 (dev.) & \res{px_20250312_p5_n} & \res{px_20250312_ever} & \res{px_20250312_p5_k1_agree} & \res{px_20250312_p5_k3_agree} & \res{px_20250312_p5_k10_agree} & \res{px_20250312_p5_inck1_agree} [\res{px_20250312_p25_inck1_agree}] & \res{px_20250312_p5_inck3_agree} & \res{px_20250312_p5_inck10_agree} \\
+2025-10-15 (dev.) & \res{px_20251015_p5_n} & \res{px_20251015_ever} & \res{px_20251015_p5_k1_agree} & \res{px_20251015_p5_k3_agree} & \res{px_20251015_p5_k10_agree} & \res{px_20251015_p5_inck1_agree} [\res{px_20251015_p25_inck1_agree}] & \res{px_20251015_p5_inck3_agree} & \res{px_20251015_p5_inck10_agree} \\
+2023-11-15 (H1 era) & \res{px_20231115_p5_n} & \res{px_20231115_ever} & \res{px_20231115_p5_k1_agree} & \res{px_20231115_p5_k3_agree} & \res{px_20231115_p5_k10_agree} & \res{px_20231115_p5_inck1_agree} [\res{px_20231115_p25_inck1_agree}] & \res{px_20231115_p5_inck3_agree} & \res{px_20231115_p5_inck10_agree} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Recall is close to 100\%: almost every included transaction satisfied the proxy (e.g., \res{px_20240612_p5_k3_rec}\% at $k=3$ on 2024-06-12).
+On 2025-10-15 the archive recorded a flood of transactions that were never included (only \res{px_20251015_ever}\% were), so agreement over all transactions falls to \res{px_20251015_p5_k3_agree}\% at $k=3$. These transactions are invisible to any fee-based proxy.
+
+\textbf{Accuracy at the margin (post hoc).}
+Table~\ref{tab:smargin} gives the realised next-block inclusion rate of transactions that could afford the next base fee, by the ratio $r$ of their effective tip to $R^{(5)}$ of that block (blocks with $R^{(5)}=0$ excluded).
+The proxy predicts inclusion exactly when $r\ge 1$.
+Even well above the threshold, not every transaction enters the next block, because some are seen by the archive only late in the slot.
+Conditioning on transactions that were included at some point (``ever'') raises the rates, most of all on 2025-03-12; Table~\ref{tab:sproxy} uses this conditioning in its right half, so it flatters the proxy.
+Two effects explain why more of Ebb's proxy inclusions fall in the margin $1\le r<1.1$ than those of immediate broadcast (Table~4 of the paper). First, Ebb mostly broadcasts with 2 to 9 blocks left (\res{phMDH1_lsm_hmid_share}\% of its inclusions); its tip is then sized for fewer blocks and lands closer to the threshold (\res{phMDH1_lsm_hmid_margin}\% at the margin).
+Second, it broadcasts after emptier blocks (mean gas-used ratio of the last sealed block \res{phMDH1_lsm_gasprev} against \res{phMDH1_imm_gasprev}), and even with the full horizon \res{phMDH1_lsm_hK_margin}\% of its inclusions fall at the margin.
+
+\begin{table}[H]
+\centering
+\caption{Post hoc: realised next-block inclusion (\%) by tip ratio $r$ = effective tip / $R^{(5)}$ of the next block, over all transactions and over those ever included (all / ever).}
+\label{tab:smargin}
+\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Day & $[0.8,0.9)$ & $[0.9,0.95)$ & $[0.95,1)$ & $[1,1.05)$ & $[1.05,1.1)$ & $[1.1,1.25)$ & $\ge 2$ \\
+\midrule
+2024-06-12 & \res{ph_pm_20240612_bin2_all}/\res{ph_pm_20240612_bin2_ever} & \res{ph_pm_20240612_bin3_all}/\res{ph_pm_20240612_bin3_ever} & \res{ph_pm_20240612_bin4_all}/\res{ph_pm_20240612_bin4_ever} & \res{ph_pm_20240612_bin5_all}/\res{ph_pm_20240612_bin5_ever} & \res{ph_pm_20240612_bin6_all}/\res{ph_pm_20240612_bin6_ever} & \res{ph_pm_20240612_bin7_all}/\res{ph_pm_20240612_bin7_ever} & \res{ph_pm_20240612_bin10_all}/\res{ph_pm_20240612_bin10_ever} \\
+2025-03-12 & \res{ph_pm_20250312_bin2_all}/\res{ph_pm_20250312_bin2_ever} & \res{ph_pm_20250312_bin3_all}/\res{ph_pm_20250312_bin3_ever} & \res{ph_pm_20250312_bin4_all}/\res{ph_pm_20250312_bin4_ever} & \res{ph_pm_20250312_bin5_all}/\res{ph_pm_20250312_bin5_ever} & \res{ph_pm_20250312_bin6_all}/\res{ph_pm_20250312_bin6_ever} & \res{ph_pm_20250312_bin7_all}/\res{ph_pm_20250312_bin7_ever} & \res{ph_pm_20250312_bin10_all}/\res{ph_pm_20250312_bin10_ever} \\
+2025-10-15 & \res{ph_pm_20251015_bin2_all}/\res{ph_pm_20251015_bin2_ever} & \res{ph_pm_20251015_bin3_all}/\res{ph_pm_20251015_bin3_ever} & \res{ph_pm_20251015_bin4_all}/\res{ph_pm_20251015_bin4_ever} & \res{ph_pm_20251015_bin5_all}/\res{ph_pm_20251015_bin5_ever} & \res{ph_pm_20251015_bin6_all}/\res{ph_pm_20251015_bin6_ever} & \res{ph_pm_20251015_bin7_all}/\res{ph_pm_20251015_bin7_ever} & \res{ph_pm_20251015_bin10_all}/\res{ph_pm_20251015_bin10_ever} \\
+2023-11-15 & \res{ph_pm_20231115_bin2_all}/\res{ph_pm_20231115_bin2_ever} & \res{ph_pm_20231115_bin3_all}/\res{ph_pm_20231115_bin3_ever} & \res{ph_pm_20231115_bin4_all}/\res{ph_pm_20231115_bin4_ever} & \res{ph_pm_20231115_bin5_all}/\res{ph_pm_20231115_bin5_ever} & \res{ph_pm_20231115_bin6_all}/\res{ph_pm_20231115_bin6_ever} & \res{ph_pm_20231115_bin7_all}/\res{ph_pm_20231115_bin7_ever} & \res{ph_pm_20231115_bin10_all}/\res{ph_pm_20231115_bin10_ever} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Margin-adjusted miss rates (post hoc).}
+We replaced each per-block proxy hit by a success with the probability measured for its tip ratio on 2023-11-15 (for H1) and on \res{phJ4_adj_day} (for H2; the 2025-10-15 flood day is not representative), and computed the expected miss rate.
+J1: immediate \res{phJ1_imm_adj_ever}\,/\,\res{phJ1_imm_adj_all}\%, threshold rule \res{phJ1_thr_adj_ever}\,/\,\res{phJ1_thr_adj_all}\%, Ebb \res{phJ1_lsm_adj_ever}\,/\,\res{phJ1_lsm_adj_all}\% (ever / all curve).
+J4: immediate \res{phJ4_imm_adj_ever}\,/\,\res{phJ4_imm_adj_all}\%, threshold rule \res{phJ4_thr_adj_ever}\,/\,\res{phJ4_thr_adj_all}\%, Ebb \res{phJ4_lsm_adj_ever}\,/\,\res{phJ4_lsm_adj_all}\%.
+
+\section{Ablations on Development Data}
+
+\begin{table}[H]
+\centering
+\caption{Ablations on development data ($K=10$, $\alpha=0.1$; window A: 2024, window B: 2025). Ebb's saving against immediate broadcast (\%), its saving against the threshold rule run with the same variant (\%), and the miss rate of Ebb's worst horizon among those with at least 1\% of decisions (\%).}
+\label{tab:sablation}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Window A} & \multicolumn{3}{c}{Window B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Variant & vs.\ imm. & vs.\ thr. & worst miss & vs.\ imm. & vs.\ thr. & worst miss \\
+\midrule
+Ebb (as frozen) & \res{abA_frozen_lsm_sav} & \res{abA_frozen_lsm_vs_thr} & \res{abA_frozen_lsm_worstmiss} & \res{abB_frozen_lsm_sav} & \res{abB_frozen_lsm_vs_thr} & \res{abB_frozen_lsm_worstmiss} \\
+One shared calibrator & \res{abA_shared_lsm_sav} & \res{abA_shared_lsm_vs_thr} & \res{abA_shared_lsm_worstmiss} & \res{abB_shared_lsm_sav} & \res{abB_shared_lsm_vs_thr} & \res{abB_shared_lsm_worstmiss} \\
+25th-percentile proxy & \res{abA_p25_lsm_sav} & \res{abA_p25_lsm_vs_thr} & \res{abA_p25_lsm_worstmiss} & \res{abB_p25_lsm_sav} & \res{abB_p25_lsm_vs_thr} & \res{abB_p25_lsm_worstmiss} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With a shared calibrator the threshold rule's worst horizon misses \res{abA_shared_thr_worstmiss}\% and \res{abB_shared_thr_worstmiss}\%, because it broadcasts more often near the deadline.
+
+\section{Operating Point on Development Data (Post Hoc)}
+
+\begin{table}[H]
+\centering
+\caption{Post hoc, development data ($K=10$): saving against immediate broadcast (\%) of the threshold rule and of Ebb, and Ebb's saving over the threshold rule, by $\alpha$. All policies' miss rates are within $0.1$ points of $\alpha$ or below it.}
+\label{tab:sdevalpha}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Window A} & \multicolumn{3}{c}{Window B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$\alpha$ & Threshold & Ebb & Ebb vs.\ thr. & Threshold & Ebb & Ebb vs.\ thr. \\
+\midrule
+0.01 & \res{phdAa01_thr_sav} & \res{phdAa01_lsm_sav} & \res{phdAa01_lsm_vs_thr} & \res{phdBa01_thr_sav} & \res{phdBa01_lsm_sav} & \res{phdBa01_lsm_vs_thr} \\
+0.02 & \res{phdAa02_thr_sav} & \res{phdAa02_lsm_sav} & \res{phdAa02_lsm_vs_thr} & \res{phdBa02_thr_sav} & \res{phdBa02_lsm_sav} & \res{phdBa02_lsm_vs_thr} \\
+0.1 & \res{abA_frozen_thr_sav} & \res{abA_frozen_lsm_sav} & \res{abA_frozen_lsm_vs_thr} & \res{abB_frozen_thr_sav} & \res{abB_frozen_lsm_sav} & \res{abB_frozen_lsm_vs_thr} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Short-Run Deadline Behaviour and Miss Penalties (Post Hoc)}
+
+\begin{table}[H]
+\centering
+\caption{Post hoc: miss rates (\%) beyond the long-run average. Daily: 7{,}200-block days. Top level / top vol.: the 10\% of days with the highest mean base fee / the most volatile base fee. Worst h: worst remaining horizon with at least 1\% of the policy's decisions.}
+\label{tab:sshort}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Run & Policy & daily max & daily p99 & top level & top vol. & Shapella & May 2023 & worst $h$ \\
+\midrule
+J1 & Immediate & \res{phJ1_imm_dmax} & \res{phJ1_imm_dp99} & \res{phJ1_imm_topL} & \res{phJ1_imm_topV} & \res{phJ1_imm_shapella} & \res{phJ1_imm_may2023} & \res{phJ1_imm_worsth} \\
+ & Threshold & \res{phJ1_thr_dmax} & \res{phJ1_thr_dp99} & \res{phJ1_thr_topL} & \res{phJ1_thr_topV} & \res{phJ1_thr_shapella} & \res{phJ1_thr_may2023} & \res{phJ1_thr_worsth} \\
+ & Ebb & \res{phJ1_lsm_dmax} & \res{phJ1_lsm_dp99} & \res{phJ1_lsm_topL} & \res{phJ1_lsm_topV} & \res{phJ1_lsm_shapella} & \res{phJ1_lsm_may2023} & \res{phJ1_lsm_worsth} \\
+J3 & Ebb & \res{phJ3_lsm_dmax} & \res{phJ3_lsm_dp99} & \res{phJ3_lsm_topL} & \res{phJ3_lsm_topV} & \res{phJ3_lsm_shapella} & \res{phJ3_lsm_may2023} & \res{phJ3_lsm_worsth} \\
+J4 & Immediate & \res{phJ4_imm_dmax} & \res{phJ4_imm_dp99} & \res{phJ4_imm_topL} & \res{phJ4_imm_topV} & -- & -- & \res{phJ4_imm_worsth} \\
+ & Ebb & \res{phJ4_lsm_dmax} & \res{phJ4_lsm_dp99} & \res{phJ4_lsm_topL} & \res{phJ4_lsm_topV} & -- & -- & \res{phJ4_lsm_worsth} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Shapella window is the 7{,}200 blocks centred on the upgrade block; the May 2023 window was mapped from dates to blocks by linear interpolation between known block timestamps, so its edges are approximate.
+
+\begin{table}[H]
+\centering
+\caption{Post hoc: Ebb's saving (\%) when every missed transaction pays $(1+\pi)$ times its charged cost. $\pi=0$ is the evaluation of the paper.}
+\label{tab:spen}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Run & vs.\ imm., $\pi{=}1$ & vs.\ thr., $\pi{=}1$ & vs.\ imm., $\pi{=}4$ & vs.\ thr., $\pi{=}4$ \\
+\midrule
+H1, $\alpha=0.01$ & \res{phH1a01_lsm_pen1_vs_imm} & \res{phH1a01_lsm_pen1_vs_thr} & \res{phH1a01_lsm_pen4_vs_imm} & \res{phH1a01_lsm_pen4_vs_thr} \\
+H1, $\alpha=0.02$ & \res{phH1a02_lsm_pen1_vs_imm} & \res{phH1a02_lsm_pen1_vs_thr} & \res{phH1a02_lsm_pen4_vs_imm} & \res{phH1a02_lsm_pen4_vs_thr} \\
+H1, $\alpha=0.05$ (J3) & \res{phJ3_lsm_pen1_vs_imm} & \res{phJ3_lsm_pen1_vs_thr} & \res{phJ3_lsm_pen4_vs_imm} & \res{phJ3_lsm_pen4_vs_thr} \\
+H1, $\alpha=0.1$ (J1) & \res{phJ1_lsm_pen1_vs_imm} & \res{phJ1_lsm_pen1_vs_thr} & \res{phJ1_lsm_pen4_vs_imm} & \res{phJ1_lsm_pen4_vs_thr} \\
+H2, $\alpha=0.01$ & \res{phH2a01_lsm_pen1_vs_imm} & \res{phH2a01_lsm_pen1_vs_thr} & \res{phH2a01_lsm_pen4_vs_imm} & \res{phH2a01_lsm_pen4_vs_thr} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Further Baselines (Post Hoc)}
+Table~\ref{tab:sext} complements Table~3 of the paper with each added baseline's own saving against immediate broadcast and its miss rate.
+The calibrators hold every baseline at or below the target. On development window A and on H1 all baselines and Ebb miss \res{J1_lsm_miss}\%; on development window B and on H2 the baselines' miss rates lie on both sides of Ebb's, so none of them buys its cost with a much larger miss budget. On H2 the immediate rule itself misses only \res{J4_immediate_miss}\% (Sect.~6.3 of the paper).
+
+\begin{table}[H]
+\centering
+\caption{Post hoc ($K=10$, $\alpha=0.1$): saving against immediate broadcast (\%) and deadline-miss rate (\%) of each added baseline. Ebb's miss rate: \res{dA10_lsm_miss}, \res{dB10_lsm_miss}, \res{J1_lsm_miss} and \res{J4_lsm_miss}\%.}
+\label{tab:sext}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Dev.\ A} & \multicolumn{2}{c}{Dev.\ B} & \multicolumn{2}{c}{H1} & \multicolumn{2}{c}{H2} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Baseline & sav. & miss & sav. & miss & sav. & miss & sav. & miss \\
+\midrule
+Step-dependent threshold & \res{phdA_ext_thrstep_sav} & \res{phdA_ext_thrstep_miss} & \res{phdB_ext_thrstep_sav} & \res{phdB_ext_thrstep_miss} & \res{phH1_ext_thrstep_sav} & \res{phH1_ext_thrstep_miss} & \res{phH2_ext_thrstep_sav} & \res{phH2_ext_thrstep_miss} \\
+Gas-used rule & \res{phdA_ext_gasrule_sav} & \res{phdA_ext_gasrule_miss} & \res{phdB_ext_gasrule_sav} & \res{phdB_ext_gasrule_miss} & \res{phH1_ext_gasrule_sav} & \res{phH1_ext_gasrule_miss} & \res{phH2_ext_gasrule_sav} & \res{phH2_ext_gasrule_miss} \\
+Gas-used + EMA rule & \res{phdA_ext_gasema_sav} & \res{phdA_ext_gasema_miss} & \res{phdB_ext_gasema_sav} & \res{phdB_ext_gasema_miss} & \res{phH1_ext_gasema_sav} & \res{phH1_ext_gasema_miss} & \res{phH2_ext_gasema_sav} & \res{phH2_ext_gasema_miss} \\
+LSM, linear regression & \res{phdA_ext_lsmlin_sav} & \res{phdA_ext_lsmlin_miss} & \res{phdB_ext_lsmlin_sav} & \res{phdB_ext_lsmlin_miss} & \res{phH1_ext_lsmlin_sav} & \res{phH1_ext_lsmlin_miss} & \res{phH2_ext_lsmlin_sav} & \res{phH2_ext_lsmlin_miss} \\
+Forecast-then-stop & \res{phdA_ext_forecast_sav} & \res{phdA_ext_forecast_miss} & \res{phdB_ext_forecast_sav} & \res{phdB_ext_forecast_miss} & \res{phH1_ext_forecast_sav} & \res{phH1_ext_forecast_miss} & \res{phH2_ext_forecast_sav} & \res{phH2_ext_forecast_miss} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Absolute Savings (Post Hoc)}
+USD values use the daily ETH/USDT close of each decision day (public Binance market data; mean \$\res{phJ1_ethusd} over J1 and \$\res{phJ4_ethusd} over J4).
+Against immediate broadcast, Ebb saves \res{phJ1_gwei} gwei per gas in J1 (\$\res{phJ1_usd_tx} per 21{,}000-gas transfer, \$\res{phJ1_usd_mgas} per million gas; the oracle: \$\res{phJ1_oracle_usd_mgas}) and \res{phJ4_gwei} gwei per gas in J4 (\$\res{phJ4_usd_tx} per transfer, \$\res{phJ4_usd_mgas} per million gas).
+Against the threshold rule the saving is \$\res{phJ1_usd_tx_thr} and \$\res{phJ4_usd_tx_thr} per transfer.
+The mean time to inclusion grows by \res{phJ1_delay_s}~s (J1) and \res{phJ4_delay_s}~s (J4) against immediate broadcast with the same tip rule.
+Tips are \res{phJ1_tipshare}\% of the cost of immediate broadcast in J1 and \res{phJ4_tipshare}\% in J4, where \res{phJ4_r5zero}\% of blocks have $R^{(5)}=0$.
+Sender volumes come from the Mempool Dumpster (included transactions by sender, first-seen day); plain transfers are transactions with a gas limit of exactly 21{,}000, whose gas use is exactly 21{,}000.
+
+\section{Base-Fee Oscillation}
+Fig.~\ref{fig:osc} shows the oscillation that Ebb exploits (Sect.~1 of the paper).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_osc.pdf}
+\caption{The base fee oscillates. (a) Autocorrelation of block-to-block log changes of the base fee. (b) Average base-fee saving of the cheapest block within the next $K$ blocks against the next block, in hindsight. Stars (``H1 oracle, net''): the saving that the oracle of Table~2 of the paper realises in H1 after tips and with the deadline target. H2 curves are a post-hoc descriptive addition.}
+\label{fig:osc}
+\end{figure}
+
+\section{Stricter Deadline Targets on Held-Out Data (Post Hoc)}
+Table~\ref{tab:alpha} gives the held-out results by deadline target that Sect.~6.3 of the paper summarises.
+
+\begin{table}[H]
+\centering
+\caption{Stricter deadline targets and a miss penalty ($K=10$). Ebb's cost saving (\%) over immediate broadcast and over the threshold rule, with a 95\% paired day-block interval for H1, and Ebb's miss rate (\%). Thr., 2$\times$miss: saving over the threshold rule when every missed transaction pays twice its charged cost. H2 miss column: Ebb, with immediate broadcast in parentheses. The rows $\alpha=0.1$ and $0.05$ on H1 are the pre-specified runs J1 and J3, and $\alpha=0.1$ on H2 is J4; all other cells are post hoc.}
+\label{tab:alpha}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{H1: post-Merge} & \multicolumn{3}{c}{H2: latest (indicative)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+$\alpha$ & vs.\ imm. & vs.\ threshold & miss & thr., 2$\times$miss & vs.\ imm. & vs.\ thr. & miss (imm.) \\
+\midrule
+0.01 & \res{phH1a01_vs_imm_sav} & \res{phH1a01_vs_thr_sav} [\res{phH1a01_vs_thr_lo}, \res{phH1a01_vs_thr_hi}] & \res{phH1a01_lsm_miss} & \res{phH1a01_lsm_pen1_vs_thr} & \res{phH2a01_vs_imm_sav} & \res{phH2a01_vs_thr_sav} & \res{phH2a01_lsm_miss} (\res{phH2a01_imm_miss}) \\
+0.02 & \res{phH1a02_vs_imm_sav} & \res{phH1a02_vs_thr_sav} [\res{phH1a02_vs_thr_lo}, \res{phH1a02_vs_thr_hi}] & \res{phH1a02_lsm_miss} & \res{phH1a02_lsm_pen1_vs_thr} & \res{phH2a02_vs_imm_sav} & \res{phH2a02_vs_thr_sav} & \res{phH2a02_lsm_miss} (\res{phH2a02_imm_miss}) \\
+0.05 & \res{J3_vs_immediate_sav} & \res{J3_vs_threshold_sav} [\res{J3_vs_threshold_lo}, \res{J3_vs_threshold_hi}] & \res{J3_lsm_miss} & \res{phJ3_lsm_pen1_vs_thr} & \res{phH2a05_vs_imm_sav} & \res{phH2a05_vs_thr_sav} & \res{phH2a05_lsm_miss} (\res{phH2a05_imm_miss}) \\
+0.1 & \res{J1_vs_immediate_sav} & \res{J1_vs_threshold_sav} [\res{J1_vs_threshold_lo}, \res{J1_vs_threshold_hi}] & \res{J1_lsm_miss} & \res{phJ1_lsm_pen1_vs_thr} & \res{J4_vs_immediate_sav} & \res{J4_vs_threshold_sav} & \res{J4_lsm_miss} (\res{J4_immediate_miss}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Mempool Baselines: Limit Order and Replace-by-Fee (Post Hoc)}
+Both baselines broadcast at step~1, right after the decision block $t$. The first tip is $c_1=\lceil\rho\,F_t e^{\delta_K}\rceil$, i.e., $\rho$ times Ebb's horizon-$K$ tip. The limit order has the fee cap $M=(1+\kappa)\,b_{t+1}$; RBF has no cap. In block $t+i$ the effective tip is $\min(c_1, M-b_{t+i})$ if $M\ge b_{t+i}$, and the transaction is included if this tip is at least $R^{(5)}_{t+i}$; it then pays $b_{t+i}$ plus the effective tip.
+If the transaction is still pending with $m$ blocks left, it is replaced with the tip $\max(\lceil F e^{\delta_m+\theta}\rceil, \lceil 1.1\,c_1\rceil)$ and no binding cap, where $F$ is the fee-history statistic of the last sealed block and $\theta$ is one calibrator on the overall miss indicator, updated by Eq.~(3) of the paper as each deadline passes. A transaction still pending after block $t+K$ is a miss and is charged as in the paper.
+The proxy assumes that a pending transaction whose cap is below the base fee stays in the mempool; real nodes may drop it, so the proxy favours these baselines if anything.
+We searched $\rho\in\{0.25,0.5,1,2,4\}$, $\kappa\in\{-10,-5,-2,0,2,5,10,25\}\%$ or no cap, and $m\in\{1,2,3,5,7\}$ on development windows A and B, and kept, separately for the limit order and for RBF, the setting with the largest mean saving against immediate broadcast whose miss rate is at most $\alpha$ plus half a point in both windows. At $\alpha=0.1$ this gives $\rho=\res{phBsel_a1_limit_rho}$, $\kappa={}$\res{phBsel_a1_limit_kappa}\%, $m=\res{phBsel_a1_limit_m}$ (limit order) and $\rho=\res{phBsel_a1_rbf_rho}$, $m=\res{phBsel_a1_rbf_m}$ (RBF); at $\alpha=0.01$ the same with $m=\res{phBsel_a01_limit_m}$ and $m=\res{phBsel_a01_rbf_m}$.
+On development data and H2, RBF rarely needs its replacement, so its calibrator cannot spend the miss budget and it misses far fewer deadlines than $\alpha$ (Table~\ref{tab:sbump}); the limit order also stays below $\alpha$ on development window B and on H2.
+
+\begin{table}[H]
+\centering
+\caption{Post hoc ($K=10$): saving against immediate broadcast (\%) and deadline-miss rate (\%) of the mempool baselines, and Ebb's saving over them on held-out data with a 95\% paired day-block interval. Ebb's miss rate at $\alpha=0.1$: \res{phBdA_ebb_miss}, \res{phBdB_ebb_miss}, \res{phBH1_ebb_miss} and \res{phBH2_ebb_miss}\%; at $\alpha=0.01$: \res{phBH1a01_ebb_miss} (H1) and \res{phBH2a01_ebb_miss}\% (H2).}
+\label{tab:sbump}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Dev.\ A} & \multicolumn{2}{c}{Dev.\ B} & \multicolumn{2}{c}{H1} & \multicolumn{2}{c}{H2} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+$\alpha$ & Baseline & sav. & miss & sav. & miss & sav. & miss & sav. & miss \\
+\midrule
+0.1 & Limit order & \res{phBdA_limit_savimm} & \res{phBdA_limit_miss} & \res{phBdB_limit_savimm} & \res{phBdB_limit_miss} & \res{phBH1_limit_savimm} & \res{phBH1_limit_miss} & \res{phBH2_limit_savimm} & \res{phBH2_limit_miss} \\
+0.1 & RBF & \res{phBdA_rbf_savimm} & \res{phBdA_rbf_miss} & \res{phBdB_rbf_savimm} & \res{phBdB_rbf_miss} & \res{phBH1_rbf_savimm} & \res{phBH1_rbf_miss} & \res{phBH2_rbf_savimm} & \res{phBH2_rbf_miss} \\
+0.01 & Limit order & & & & & \res{phBH1a01_limit_savimm} & \res{phBH1a01_limit_miss} & \res{phBH2a01_limit_savimm} & \res{phBH2a01_limit_miss} \\
+0.01 & RBF & & & & & \res{phBH1a01_rbf_savimm} & \res{phBH1a01_rbf_miss} & \res{phBH2a01_rbf_savimm} & \res{phBH2a01_rbf_miss} \\
+\midrule
+ & & \multicolumn{4}{l}{Ebb's saving over:} & \multicolumn{2}{c}{H1} & \multicolumn{2}{c}{H2} \\
+0.1 & Limit order & & & & & \multicolumn{2}{c}{\res{phBH1_limit_vs} [\res{phBH1_limit_lo}, \res{phBH1_limit_hi}]} & \multicolumn{2}{c}{\res{phBH2_limit_vs} [\res{phBH2_limit_lo}, \res{phBH2_limit_hi}]} \\
+0.1 & RBF & & & & & \multicolumn{2}{c}{\res{phBH1_rbf_vs} [\res{phBH1_rbf_lo}, \res{phBH1_rbf_hi}]} & \multicolumn{2}{c}{\res{phBH2_rbf_vs} [\res{phBH2_rbf_lo}, \res{phBH2_rbf_hi}]} \\
+0.01 & Limit order & & & & & \multicolumn{2}{c}{\res{phBH1a01_limit_vs} [\res{phBH1a01_limit_lo}, \res{phBH1a01_limit_hi}]} & \multicolumn{2}{c}{\res{phBH2a01_limit_vs} [\res{phBH2a01_limit_lo}, \res{phBH2a01_limit_hi}]} \\
+0.01 & RBF & & & & & \multicolumn{2}{c}{\res{phBH1a01_rbf_vs} [\res{phBH1a01_rbf_lo}, \res{phBH1a01_rbf_hi}]} & \multicolumn{2}{c}{\res{phBH2a01_rbf_vs} [\res{phBH2a01_rbf_lo}, \res{phBH2a01_rbf_hi}]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Development-Window Intervals for Table 3}
+Table~\ref{tab:sdevci} gives the 95\% paired day-block intervals of the development-window columns of Table~3 of the paper (\res{dA10_ndays} day blocks per window).
+
+\begin{table}[H]
+\centering
+\caption{Ebb's cost saving (\%, $K=10$, $\alpha=0.1$) over each baseline of Table~3 of the paper on the development windows, with 95\% paired day-block intervals. Window A: blocks 19.6M--20.6M (2024); window B: blocks 23.0M--24.0M (2025).}
+\label{tab:sdevci}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Baseline & Dev.\ A & Dev.\ B \\
+\midrule
+Immediate (deadline pricing) & \res{dA10_vs_immediate_sav} [\res{dA10_vs_immediate_lo}, \res{dA10_vs_immediate_hi}] & \res{dB10_vs_immediate_sav} [\res{dB10_vs_immediate_lo}, \res{dB10_vs_immediate_hi}] \\
+EMA threshold & \res{dA10_vs_threshold_sav} [\res{dA10_vs_threshold_lo}, \res{dA10_vs_threshold_hi}] & \res{dB10_vs_threshold_sav} [\res{dB10_vs_threshold_lo}, \res{dB10_vs_threshold_hi}] \\
+\midrule
+Step-dependent threshold & \res{phdA_ext_thrstep_vs} [\res{phdA_ext_thrstep_lo}, \res{phdA_ext_thrstep_hi}] & \res{phdB_ext_thrstep_vs} [\res{phdB_ext_thrstep_lo}, \res{phdB_ext_thrstep_hi}] \\
+Gas-used rule & \res{phdA_ext_gasrule_vs} [\res{phdA_ext_gasrule_lo}, \res{phdA_ext_gasrule_hi}] & \res{phdB_ext_gasrule_vs} [\res{phdB_ext_gasrule_lo}, \res{phdB_ext_gasrule_hi}] \\
+Gas-used + EMA rule & \res{phdA_ext_gasema_vs} [\res{phdA_ext_gasema_lo}, \res{phdA_ext_gasema_hi}] & \res{phdB_ext_gasema_vs} [\res{phdB_ext_gasema_lo}, \res{phdB_ext_gasema_hi}] \\
+LSM, linear regression & \res{phdA_ext_lsmlin_vs} [\res{phdA_ext_lsmlin_lo}, \res{phdA_ext_lsmlin_hi}] & \res{phdB_ext_lsmlin_vs} [\res{phdB_ext_lsmlin_lo}, \res{phdB_ext_lsmlin_hi}] \\
+Forecast-then-stop & \res{phdA_ext_forecast_vs} [\res{phdA_ext_forecast_lo}, \res{phdA_ext_forecast_hi}] & \res{phdB_ext_forecast_vs} [\res{phdB_ext_forecast_lo}, \res{phdB_ext_forecast_hi}] \\
+\midrule
+Wallet tip, $q=25$ & \res{phWdA_p25_vs} [\res{phWdA_p25_lo}, \res{phWdA_p25_hi}] & \res{phWdB_p25_vs} [\res{phWdB_p25_lo}, \res{phWdB_p25_hi}] \\
+Wallet tip, $q=50$ & \res{phWdA_p50_vs} [\res{phWdA_p50_lo}, \res{phWdA_p50_hi}] & \res{phWdB_p50_vs} [\res{phWdB_p50_lo}, \res{phWdB_p50_hi}] \\
+\midrule
+Limit order + bump & \res{phBdA_limit_vs} [\res{phBdA_limit_lo}, \res{phBdA_limit_hi}] & \res{phBdB_limit_vs} [\res{phBdB_limit_lo}, \res{phBdB_limit_hi}] \\
+Low tip + bump (RBF) & \res{phBdA_rbf_vs} [\res{phBdA_rbf_lo}, \res{phBdA_rbf_hi}] & \res{phBdB_rbf_vs} [\res{phBdB_rbf_lo}, \res{phBdB_rbf_hi}] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pre-Specification}
+The confirmatory test followed the document below. Its sha256 hash, which begins with \texttt{f6c63d32} and ends with \texttt{8108817}, was recorded before the held-out data were read.
+It is reproduced verbatim; the released file additionally contains an appended log of the results.
+\lstinputlisting{supp_prespec.txt}
+
+\end{document}

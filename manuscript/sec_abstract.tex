@@ -1,13 +1,9 @@
 \begin{abstract}
-Wallets must choose a priority fee (tip) that gets a transaction included within a few blocks, but current fee oracles do not control how often their tip is enough.
-We cast tip recommendation as one-sided online conformal prediction with a public inclusion proxy from \texttt{eth\_feeHistory} that becomes known $k$ blocks after each decision.
-Our method, RCQT, wraps any tip predictor and runs one delayed quantile tracker per observable market state (base-fee direction $\times$ tip spike).
-It guarantees a long-run inclusion rate in every state without distributional assumptions on the fee process.
-On \res{eth_test_n_m}M Ethereum decisions over \res{eth_test_days} days, a geth-style oracle reaches \res{egethcov}\% inclusion at a 90\% target, and plain online calibration reaches 90.00\% overall but only \res{eworstqt}\% when the base fee rises and tips spike.
-RCQT holds 90.0\% in all six states, with a mean tip change of \res{etiprelqt}\%.
-Across 18 settings of horizon, target and label, its worst-state shortfall is at most \res{egridshortmaxrc} percentage points, against \res{egridshortminqt}--\res{egridshortmaxqt} for plain tracking.
-On a \res{base_test_days}-day Base rollup window, RCQT lowers this shortfall in all \res{bgridshortwinsklong} settings with horizons of 3 and 10 blocks.
-With 1-block horizons, rare full-block states stay below the target.
-RCQT costs \res{time_rcqt_ns}\,ns per decision and plugs into existing fee estimators.
-\keywords{EIP-1559 \and Transaction fees \and Online conformal prediction \and Fee recommendation \and Trustworthy blockchain systems}
+Ethereum users pay a protocol-set base fee plus a tip. The base fee is known one block ahead and, under the EIP-1559 update rule, oscillates from block to block.
+A transaction that may wait a few blocks can pay less, but naive waiting loses most of this saving, because a late broadcast needs a large tip to meet its deadline.
+We present Ebb, which separates cost from safety: a value-of-waiting model, learned from public fee history with least-squares Monte Carlo, decides when to broadcast and plans with the tip that the remaining horizon will require; per-horizon calibrators set the tip and, under a bounded-threshold assumption, keep the long-run miss rate measured by the inclusion rule that feeds them at most $\alpha$ plus a vanishing term.
+We froze the design on three years of development data and tested it once on \res{H1_days} post-Merge days.
+With a 10-block deadline and $\alpha=0.1$, Ebb lowers the mean per-gas cost by \res{J1_lsm_sav}\% against immediate broadcast with the same calibrated tip and by \res{J1_vs_threshold_sav}\% [\res{J1_vs_threshold_lo}, \res{J1_vs_threshold_hi}] against the best tuned timing rule, and misses \res{J1_lsm_miss}\% of deadlines; post hoc, at $\alpha=0.01$ it is \res{phWH1_p50_svs}\% cheaper than a wallet that broadcasts at once with the median recent tip.
+Ebb needs only the \texttt{eth\_feeHistory} interface.
+\keywords{Ethereum \and EIP-1559 \and transaction fees \and optimal stopping \and online calibration}
 \end{abstract}

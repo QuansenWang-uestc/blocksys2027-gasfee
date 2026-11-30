@@ -1,78 +1,68 @@
-\section{Regime-Conditional Quantile Tracking}\label{sec:method}
+\section{Ebb: Deadline-Guaranteed Transaction Timing}\label{sec:method}
 
-RCQT wraps any base predictor $f_t$ of the tip.
-It has three parts: a scale-free score, one delayed tracker per market state, and a mapping back to a tip in wei.
+Ebb splits problem~\eqref{eq:obj} into two parts that are easy to get right separately.
+A \emph{value-of-waiting} model decides when to broadcast; it only tries to lower the cost.
+A set of \emph{per-horizon deadline calibrators} sets the tip; they enforce the deadline constraint for whatever broadcast times the first part chooses (Fig.~\ref{fig:overview}).
 
-\paragraph{Scale-free score.}
-Tips moved over several orders of magnitude in our data, so we work on a log scale.
-For a fixed offset $\epsilon$ (about 1\% of the median training tip), the score of time $t$ is
-\begin{equation}
-  s_t = \log(Y_t+\epsilon) - \log(f_t+\epsilon),
-  \label{eq:score}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_overview.pdf}
+\caption{Ebb. After each block the user knows the next base fee exactly. A learned value-of-waiting model compares broadcasting now with the expected cost of waiting. A calibrator for the remaining horizon sets the tip and is updated when the deadline of an earlier transaction passes.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Planning Cost with Exact One-Block Lookahead}
+At step $j$ of a decision made after block $t$, the user knows $b_{t+j}$.
+Let $h=K-j+1$ be the number of blocks that remain if the transaction is broadcast now.
+Ebb's tip for horizon $h$ is
+\begin{equation}\label{eq:tip}
+c = \bigl\lceil F_{t+j-1}\, e^{\delta_h + \theta_h} \bigr\rceil_{\mathrm{wei}},
 \end{equation}
-and $s_t=-\infty$ if $Y_t=0$, because any tip covers a zero label.
-A threshold $q$ on the score maps to the tip
-\begin{equation}
-  c_t(q) = \left\lceil (f_t+\epsilon)\,e^{q} - \epsilon \right\rceil_{\mathrm{wei}},
-  \label{eq:tip}
+where $F_{t+j-1}$ is the median of $R^{(5)}$ over the last 20 blocks, $\delta_h$ is the $(1-\alpha)$ quantile of $\log(\min_{i\le h} R^{(5)}_{s+i}/F_s)$ over recent training blocks $s$ whose $h$ following blocks are known, and $\theta_h$ is the online correction of Sect.~\ref{sec:calib}.
+The \emph{planning cost} of broadcasting at step $j$ is $C_j = b_{t+j} + F_{t+j-1}e^{\delta_h}$.
+It includes the tip that the remaining horizon will require, which naive timing rules ignore ($e^{\delta_1}$ is \res{H1_tipmult_h1}$\times$ larger than $e^{\delta_{10}}$ in H1).
+
+\subsection{Value of Waiting}
+Waiting at step $j$ is worth it if the expected cost of continuing optimally is higher than $C_j$.
+Ebb learns this continuation value with least-squares Monte Carlo~\cite{longstaff2001lsm,tsitsiklis2001regression} from historical decisions $s$ whose whole window has already matured, going backwards over the steps.
+At step $K$ the transaction must be broadcast, so the realised cost is $C_K$.
+At step $j<K$ we fit a gradient-boosted regressor~\cite{friedman2001greedy,pedregosa2011sklearn} $m_j$ (histogram gradient boosting, 100 trees of at most 31 leaves, learning rate 0.1, at least 200 samples per leaf) that predicts the ratio of the realised continuation cost to $C_j$ from features observed at block $s+j$.
+Training decisions with $m_j \ge 1$ stop at $j$, and their realised cost becomes $C_j$ for the fit at step $j-1$.
+At run time, Ebb broadcasts at the first step with $m_j(x_{t+j}) \ge 1$, and at step $K$ otherwise (Algorithm~S1 in the supplement gives the full decision loop).
+
+The features describe where the base fee sits in its oscillation.
+They are the log deviations of $b_{t+j}$ from exponential moving averages with half-lives of 2 to 7{,}200 blocks, the gas-used ratios of the last 12 blocks, the last six log changes of the base fee, and two tip features: the log of the previous block's $R^{(5)}$ relative to its 20-block median, and its last log change.
+All features are scale-free, so one model serves base fees of 0.1 and 100~gwei. Ebb refits every \res{every_k} blocks on the previous \res{tr_k} blocks, using only decisions whose deadlines have passed; to save time, every fifth of these decisions is used for training.
+
+\subsection{Per-Horizon Deadline Calibrators}\label{sec:calib}
+The value-of-waiting model has no guarantee, and it may be wrong after a regime change.
+The deadline is therefore enforced by the tip.
+Ebb keeps one offset $\theta_h$ per remaining horizon $h$.
+When the deadline of an earlier transaction that was broadcast with horizon $h$ passes, Ebb updates
+\begin{equation}\label{eq:qt}
+\theta_h \leftarrow \operatorname{clip}_{[-\Theta,\Theta]}\bigl(\theta_h + \eta\,(e - \alpha)\bigr),
 \end{equation}
-where $\lceil\cdot\rceil_{\mathrm{wei}}$ rounds up to a whole wei and clips at zero.
-The tip $c_t(q)$ is non-decreasing in $q$, and $c_t(q) \ge Y_t$ whenever $q \ge s_t$.
-The tracker and the evaluation both compare tips and labels in exact integer wei.
+with $e$ the miss indicator of that transaction.
+This is quantile tracking~\cite{angelopoulos2023pid} on the miss indicator, with delayed feedback~\cite{elhalabi2026delayed}.
+We use $\eta=\res{eta}$ and a pre-set clipping level $\Theta=\res{cap}$ for all runs; every policy has its own calibrators, which start at $\theta_h=0$ in each run.
+One calibrator per horizon matters: a single shared offset controls only the overall miss rate, so transactions broadcast with few blocks left can miss far more often than $\alpha$: on development data, the worst horizon then missed \res{abA_shared_lsm_worstmiss}\% and \res{abB_shared_lsm_worstmiss}\% of deadlines, against \res{abA_frozen_lsm_worstmiss}\% with separate calibrators (Table~S4 in the supplement).\label{sec:ablation}
 
-\paragraph{Market states.}
-RCQT keeps a separate threshold $q^{(g)}$ for each market state $g$, and the state must be observable at time $t$.
-We use two signals.
-The first is the base-fee direction: the gas-used ratio $u_t$ of block $t$ decides whether the next base fee falls ($u_t<0.5$), rises ($0.5 \le u_t < 0.95$), or rises at nearly the maximum rate ($u_t \ge 0.95$, a full block).
-The second is a tip spike: $R^{(p)}_t$ is above its median over the last 20 blocks.
-The product gives $G=6$ states, which we call fall, rise and full, each with or without a spike.
-We chose these signals on the development split, where plain online calibration under-covered both full blocks and tip spikes.
-
-\paragraph{Delayed per-state update.}
-Let $g_t$ be the state at time $t$ and $\mathrm{err}_t = \mathbb{1}\{c_t < Y_t\}$.
-At time $t$, the label of time $t-k$ has just matured.
-RCQT first updates the tracker of the state in which that decision was made,
-\begin{equation}
-  q^{(g_{t-k})} \leftarrow q^{(g_{t-k})} + \eta\,(\mathrm{err}_{t-k} - \alpha),
-  \label{eq:update}
-\end{equation}
-and then issues $c_t = c_t(q^{(g_t)})$.
-All trackers start at $q=0$, that is, at the base predictor itself.
-With $G=1$, this is the quantile tracker of Angelopoulos et al.~\cite{angelopoulos2023pid} with a delay of $k$ blocks.
-% TRIM-CANDIDATE 3 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
-Each step costs $O(1)$ time, and the state of RCQT is $G$ numbers.
-
-\paragraph{Guarantee.}
-The next result bounds the inclusion rate inside every state.
-It needs no assumption on how fees evolve, only an upper bound $B$ on the scores.
-
-\begin{proposition}\label{prop:bound}
-Assume $s_t \le B$ for all $t$ and $q^{(g)}_0 \le B$.
-Let $N_g$ be the number of matured decisions made in state $g$ up to any time.
-Then the inclusion rate of these decisions satisfies
-\begin{equation}
-  \frac{1}{N_g} \sum_{t:\, g_t=g} \mathbb{1}\{c_t \ge Y_t\} \;\ge\; 1-\alpha - \frac{B - q^{(g)}_0 + k\eta(1-\alpha)}{\eta N_g}.
-  \label{eq:bound}
-\end{equation}
+\begin{proposition}\label{prop:miss}
+Fix a horizon $h$. Let $e_n\in\{0,1\}$ indicate that the $n$-th transaction with horizon $h$ whose deadline has passed missed it, under the inclusion rule that provides the feedback, for $n=1,\dots,N_h$.
+Assume that (i) $\theta_h \ge \Theta_0$ implies inclusion, for some $\Theta_0$ with $\Theta_0 + \eta(K+1) \le \Theta$, and (ii) at most $K$ transactions with horizon $h$ await feedback at any time, which holds with one decision per block.
+Then, for any broadcast policy,
+\[
+\frac{1}{N_h}\sum_{n=1}^{N_h} e_n \;\le\; \alpha + \frac{\Theta_0 + \Theta + \eta(K+1)}{\eta\, N_h}.
+\]
 \end{proposition}
-
-\begin{proof}
-Fix $g$ and drop the superscript.
-By~\eqref{eq:update}, after $N_g$ updates $q_{N_g} - q_0 = \eta \sum (\mathrm{err}_t - \alpha)$, where the sum runs over the matured decisions in state $g$.
-We show that $q \le B + k\eta(1-\alpha)$ at all times.
-A decision fails only if its tip is below its label, which by~\eqref{eq:tip} requires $q < s_t \le B$ at issue time.
-Take any time at which $q > B$, and let $\tau$ be the last earlier time with $q \le B$; it exists because $q_0 \le B$.
-Decisions in state $g$ issued after $\tau$ used $q > B$ and cannot fail, so their feedback only decreases $q$.
-Feedback that arrives after $\tau$ and increases $q$ must come from decisions issued in the $k$ blocks up to $\tau$.
-There are at most $k$ of them, and each adds at most $\eta(1-\alpha)$.
-Hence $q \le B + k\eta(1-\alpha)$.
-Substituting gives $\sum(\mathrm{err}_t - \alpha) \le (B + k\eta(1-\alpha) - q_0)/\eta$, which is~\eqref{eq:bound} after dividing by $N_g$.
+\begin{proof}[sketch]
+By (i) and (ii), a miss raises $\theta_h$ only from below $\Theta_0$, after at most $K$ other updates, so the upper clip never binds; since the lower clip only raises $\theta_h$, summing the updates gives $\eta\sum_n (e_n-\alpha) \le \Theta_0+\eta(K+1)+\Theta$. Section~S2 of the supplement gives the full proof.
 \end{proof}
+This is the usual quantile-tracking argument~\cite{angelopoulos2023pid,gibbs2021aci}, with delay and policy-chosen groups.
 
-The bound holds in every state at the same time, and it applies to any later segment of the run, such as a test period, with $q_0$ set to the tracker value at the start of the segment.
-It is one-sided, which is the direction that matters to users; a symmetric argument bounds over-inclusion when no labels are zero.
-Since the gap is about $B/(\eta N_g)$, a state needs roughly $B/(\eta\delta)$ decisions before its shortfall is guaranteed to be below $\delta$; a larger $\eta$ lowers this number but makes tips react more to single failures.
-
-\paragraph{Base predictor.}
-RCQT can wrap any rule or model. Our main base predictor is a gradient-boosted quantile model~\cite{friedman2001greedy,pedregosa2011sklearn}, trained once on the training split and then frozen.
-It predicts $\log(Y_t+\epsilon)$ minus the 20-block median of $\log(R^{(p)}_t+\epsilon)$ from \res{n_features} scale-free features of recent tips, gas usage and base-fee changes.
+\paragraph{What the guarantee covers.}
+Proposition~\ref{prop:miss} is a long-run, aggregate statement about the inclusion rule that feeds the calibrators. In our evaluation, and in the deployment we propose, the calibrators are fed one counterfactual decision per block computed with the public proxy, so the bound concerns proxy misses; real misses differ by the proxy's error (Sect.~\ref{sec:posthoc}).
+The bound thus covers this virtual decision stream, not a sender's own transactions: if these arrive in bursts or at times that correlate with congestion, their miss rate is the per-block rate reweighted by their arrival times, which the proposition does not control.
+The bound says nothing about a single day or a single wallet: its slack is $2\Theta/(\eta N_h)$ at most, i.e., \res{bound_pp_wallet} points for \res{bound_N_wallet} transactions per horizon, and below one point only from \res{bound_N_1pp}.
+A low-volume wallet fed only by its own transactions would get no useful guarantee.
+Assumption (i) is itself a condition on the fee sequence: it fails if a threshold exceeds $F e^{\delta_h+\Theta}$, i.e., $e^{\res{cap}}$ times the planned tip, which happened in \res{clip_H1_n} of \res{H1_n_dec_m}M blocks in H1 and in none in H2.

@@ -1,0 +1,91 @@
+{
+ "tag": "H1",
+ "rundir": "results/r3/confirm/H1/K10_a0.1_p5",
+ "K": 10,
+ "n": 2479800,
+ "n_days": 345,
+ "self_check": {
+  "incl_equal": 1.0,
+  "miss_equal": 1.0,
+  "max_abs_cost_diff": 1.1368683772161603e-13
+ },
+ "ebb": {
+  "cost": 27.689203308461327,
+  "miss": 0.09999354786676345
+ },
+ "immediate_calibrated": {
+  "cost": 28.060477071741612,
+  "miss": 0.09985805306879587,
+  "tip_share": 0.0032803015251307278
+ },
+ "wallet": {
+  "p25": {
+   "cost": 28.234066037623723,
+   "miss": 0.00011129929833051053,
+   "tip_mean": 0.28226229956840887,
+   "base_mean": 27.951803738055332,
+   "tip_share": 0.009997224600674804,
+   "ebb_saving_pct": 1.929806101736542,
+   "ebb_ci95_pct": [
+    1.8026534000727936,
+    2.072299151526189
+   ],
+   "ebb_day_win": 1.0,
+   "imm_calibrated_saving_pct": 0.614820995498111,
+   "mean_delay_blocks": 1.0140616178724091,
+   "ebb_strict_saving_pct": 2.106886921630058,
+   "ebb_strict_ci95_pct": [
+    1.9895436598417073,
+    2.2403740782629478
+   ],
+   "ebb_strict_day_win": 1.0
+  },
+  "p50": {
+   "cost": 28.493019534352985,
+   "miss": 6.49245906927978e-05,
+   "tip_mean": 0.5521315012462922,
+   "base_mean": 27.940888033106685,
+   "tip_share": 0.019377781304666834,
+   "ebb_saving_pct": 2.8210987779744734,
+   "ebb_ci95_pct": [
+    2.6683486845194717,
+    2.9871529461501534
+   ],
+   "ebb_day_win": 1.0,
+   "imm_calibrated_saving_pct": 1.5180646687511512,
+   "mean_delay_blocks": 1.0079877409468505,
+   "ebb_strict_saving_pct": 2.9965702318455634,
+   "ebb_strict_ci95_pct": [
+    2.852531296039988,
+    3.1533873839053403
+   ],
+   "ebb_strict_day_win": 1.0
+  },
+  "p75": {
+   "cost": 29.998535028062776,
+   "miss": 3.4680216146463426e-05,
+   "tip_mean": 2.0722693173973163,
+   "base_mean": 27.926265710665465,
+   "tip_share": 0.0690790172072992,
+   "ebb_saving_pct": 7.698148317713283,
+   "ebb_ci95_pct": [
+    7.335430731647631,
+    8.082237484011088
+   ],
+   "ebb_day_win": 1.0,
+   "imm_calibrated_saving_pct": 6.460508669867271,
+   "mean_delay_blocks": 1.0022308250665377,
+   "ebb_strict_saving_pct": 7.8648135084698705,
+   "ebb_strict_ci95_pct": [
+    7.505942799163665,
+    8.242168746325152
+   ],
+   "ebb_strict_day_win": 1.0
+  }
+ },
+ "ebb_strict": {
+  "rundir": "results/r3/posthoc/ph_H1/K10_a0.01_p5",
+  "cost": 27.639206192832642,
+  "miss": 0.009996773933381725
+ }
+}

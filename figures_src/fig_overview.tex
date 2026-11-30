@@ -1,90 +1,81 @@
-% Overview figure (standalone TikZ). Numbers come from ../manuscript/numbers.tex via \res.
+% Overview figure for Ebb (standalone TikZ). Schematic: bar heights are illustrative, not data (no numbers from numbers.tex).
+% Redrawn 2026-11-30 following pedrohcgs/claude-code-my-workflow new-diagram + tikz-prevention (P1-P6),
+% scaffolded from templates/tikz-snippets/flowchart-3step.tex (explicit node sizes, coordinate map, directional edge labels).
+% Drawn at final size (12.2 cm = LNCS text width), so \includegraphics[width=\textwidth] scales it by about 1.0.
 % Build: _shared/tikzbuild.sh figures_src/fig_overview.tex ; copy fig_overview.pdf to manuscript/
 \documentclass[10pt,border=1pt]{standalone}
 \usepackage[T1]{fontenc}
-\usepackage[scaled=0.92]{helvet}
+\usepackage[scaled=0.92]{helvet}          % Nimbus Sans: the same sans family as the data figures
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage{amsmath}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
-\makeatletter
-\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
-\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else TBD\fi}
-\makeatother
-\input{../manuscript/numbers.tex}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
 \definecolor{ours}{HTML}{D55E00}
-\definecolor{qtc}{HTML}{0072B2}
+\definecolor{base}{HTML}{0072B2}
 \definecolor{ink}{HTML}{222222}
-\definecolor{okg}{HTML}{009E73}
 \definecolor{pa}{HTML}{EEF3F8}
 \definecolor{pb}{HTML}{FBF0E8}
-\definecolor{pc}{HTML}{EEF6F1}
+\newcommand{\sym}[1]{\textit{#1}}
+\newcommand{\sub}[1]{\textsubscript{\fontsize{6.8}{7}\selectfont\sym{#1}}}   % subscripts >= 6 pt at print size
+\tikzset{
+  panel/.style={draw=black!18, line width=0.5pt, rounded corners=3pt, fill=#1},
+  arr/.style={-{Stealth[length=2mm,width=1.6mm]}, draw=ink!80, line width=0.6pt},
+  box/.style={draw=ink!60, line width=0.6pt, rounded corners=3pt, fill=white, align=center,
+              inner sep=3pt, minimum height=0.80cm, font=\footnotesize},
+  boxL/.style={box, text width=1.90cm, minimum width=2.20cm},
+  boxR/.style={box, text width=1.40cm, minimum width=1.70cm},
+  ttl/.style={anchor=north west, font=\footnotesize\bfseries, text=ink, inner sep=0pt},
+  lbl/.style={font=\footnotesize, text=ink, inner sep=1.5pt},
+  elbl/.style={lbl, inner sep=3pt},
+  known/.style={fill=base!55},
+  future/.style={fill=base!18, draw=base!65, densely dashed, line width=0.4pt}
+}
 \begin{document}
-\begin{tikzpicture}[font=\footnotesize, line cap=round,
-  panel/.style={draw=black!18, rounded corners=4pt, fill=#1},
-  arr/.style={-{Stealth[length=4.5pt,width=4pt]}, ink!75, line width=0.7pt},
-  ttl/.style={anchor=north west, font=\footnotesize\bfseries, text=ink}]
-% ============ panel (a): problem ============
-\fill[panel=pa] (0,0) rectangle (3.75,-3.75);
-\node[ttl] at (0.08,-0.08) {(a) Problem};
-% blocks t, t+1..t+3 with their 25th-percentile tips as bars
-\foreach \i/\h in {0/0.0,1/0.95,2/0.55,3/1.15} {
-  \draw[black!55, fill=white, rounded corners=1pt] (0.35+0.8*\i,-2.65) rectangle (0.95+0.8*\i,-1.15);
+% -----------------------------------------------------------------------------
+% Intent: (a) after block t the next base fee is known and the transaction must be included within K blocks;
+%         Ebb broadcasts in a cheap block. (b) Ebb's loop: value of waiting -> broadcast/wait -> tip, with the
+%         per-horizon calibrator setting the tip and being updated when a deadline passes.
+% Coordinate map (cm, centres unless noted). Panels: (a) x 0..6.40, (b) x 6.60..12.20, both y 0..-3.95.
+%   (a) title NW corner (0.12,-0.12); bars at x_i = 0.82 + 0.53 i (i = 0..9), half-width 0.16, baseline y = -2.75,
+%       height = 0.85 * illustrative value (max 1.38 -> top -1.37); bar 0 (next block, known) solid light blue,
+%       bars 1-4 and 6-9 (not yet known) pale and dashed, bar 5 (x = 3.47) the broadcast block, solid #D55E00.
+%       "known" label (0.82,-0.74); its arrow kn.south -> just above bar 0 (top at -1.43), ends at (0.82,-1.37).
+%       tick labels anchored north at y = -2.80: t+1 (0.82), broadcast (3.47), t+K (5.59).
+%       brace y = -3.20 from x 0.66 to 5.75 (opens downward, amplitude 3pt, tip -3.31), label 8pt below the brace line.
+%   (b) title NW corner (6.72,-0.12); boxes: v (7.95,-1.12) 2.20 x 0.80; d (11.10,-1.12) 1.70 x 0.80;
+%       c (7.95,-2.55) 2.20 x 0.80; t (11.10,-2.55) 1.70 x 0.80.  Column gap 9.05..10.25 = 1.20 cm.
+%       v.east -> d.west, label "cost" above; d.south -> t.north, label h right; c.east -> t.west (no label);
+%       feedback t.south -> (11.10,-3.35) -> (7.95,-3.35) -> c.south, label "deadline passed" below the horizontal run.
+% -----------------------------------------------------------------------------
+\begin{tikzpicture}[line cap=round]
+% ---------------- (a) ----------------
+\fill[panel=pa] (0,0) rectangle (6.40,-3.95);
+\node[ttl] at (0.12,-0.12) {(a) Base fee};
+\def\hs{{1.55,1.20,1.62,1.05,1.38,0.92,1.45,1.12,1.50,1.25}}
+\foreach \i in {0,...,9} {
+  \pgfmathsetmacro{\h}{0.85*\hs[\i]}
+  \pgfmathsetmacro{\x}{0.82+\i*0.53}
+  \ifnum\i=5 \fill[ours] (\x-0.16,-2.75) rectangle (\x+0.16,-2.75+\h);
+  \else\ifnum\i=0 \fill[known] (\x-0.16,-2.75) rectangle (\x+0.16,-2.75+\h);
+  \else \filldraw[future] (\x-0.16,-2.75) rectangle (\x+0.16,-2.75+\h); \fi\fi
 }
-\foreach \i/\h in {1/0.95,2/0.55,3/1.15} {
-  \fill[black!30] (0.53+0.8*\i,-2.6) rectangle (0.77+0.8*\i,-2.6+\h);
-}
-\fill[okg] (0.53+1.6,-2.6) rectangle (0.77+1.6,-2.05);   % cheapest of the next k blocks
-\draw[ours, line width=1.1pt, dashed] (1.05,-1.88) -- (3.65,-1.88);
-\draw[black!55, fill=black!10, rounded corners=1pt] (0.35,-2.65) rectangle (0.95,-1.15);
-\node[font=\footnotesize] at (0.65,-2.9) {$t$};
-\node[font=\footnotesize] at (2.85,-2.9) {$t{+}k$};
-\draw[decorate, decoration={brace, amplitude=4pt}, black!60] (1.15,-1.05) -- (3.55,-1.05)
-  node[midway, above=3pt, font=\footnotesize] {$k$ blocks};
-\draw[arr, ours!80!black] (2.85,-3.12) to[bend left=22] node[midway, below=0pt, font=\footnotesize, text=ink] {label arrives late} (0.65,-3.12);
-% ============ panel (b): RCQT ============
-\fill[panel=pb] (3.9,0) rectangle (8.65,-3.75);
-\node[ttl] at (3.98,-0.08) {(b) RCQT};
-\node[draw=black!55, fill=white, rounded corners=2pt, minimum width=0.8cm, minimum height=0.6cm] (f) at (4.5,-1.83) {$f_t$};
-% 2 x 3 grid of market states: columns = base-fee direction, rows = calm / tip spike
-\foreach \c in {0,1,2} { \foreach \r in {0,1} {
-  \draw[black!40, fill=white, rounded corners=1.5pt] (5.75+0.62*\c,-1.25-0.62*\r) rectangle (6.29+0.62*\c,-1.79-0.62*\r);
-}}
-% one tracker level per tile (illustrative)
-\foreach \c/\r/\lv in {0/0/0.20,1/0/0.30,2/0/0.25,0/1/0.33,1/1/0.42,2/1/0.36} {
-  \fill[ours!35] (5.90+0.62*\c,-1.73-0.62*\r) rectangle (6.14+0.62*\c,-1.73-0.62*\r+\lv);
-}
-\draw[ours, line width=1.2pt, rounded corners=1.5pt] (5.75+0.62,-1.87) rectangle (6.29+0.62,-2.41);
-% column icons: base fee falls / rises / rises fast
-\draw[arr, black!60] (6.02,-0.78) -- (6.02,-1.12);
-\draw[arr, black!60] (6.64,-1.12) -- (6.64,-0.78);
-\draw[arr, black!60] (7.19,-1.12) -- (7.19,-0.78); \draw[arr, black!60] (7.33,-1.12) -- (7.33,-0.78);
-\node[anchor=east, font=\footnotesize, text=ink] at (5.85,-0.95) {base fee};
-% row icons: calm / spike
-\draw[black!60, line width=0.7pt] (5.33,-1.52) -- (5.63,-1.52);
-\draw[black!60, line width=0.7pt] (5.33,-2.14) -- (5.43,-2.14) -- (5.48,-1.90) -- (5.53,-2.14) -- (5.63,-2.14);
-\node[font=\footnotesize, text=ink, anchor=north] at (5.30,-2.30) {tip spike};
-\draw[arr] (f.east) -- (5.72,-1.83);
-\node[draw=ours, fill=white, rounded corners=2pt, line width=0.8pt, minimum width=0.85cm, minimum height=0.6cm] (c) at (8.12,-1.83) {$c_t$};
-\draw[arr] (7.56,-1.83) -- (c.west);
-\draw[arr, ours!80!black] (c.south) |- (6.64,-3.0) -- (6.64,-2.46);
-\node[font=\footnotesize, text=ink, anchor=north] at (7.45,-3.02) {$\mathrm{err}_{t-k}$};
-% ============ panel (c): worst-state inclusion ============
-\fill[panel=pc] (8.8,0) rectangle (12.2,-3.75);
-\node[ttl] at (8.88,-0.08) {(c) Worst state};
-\begin{scope}[shift={(9.55,-3.15)}]
-  % y axis 80..95 % over 2.2 cm
-  \def\Y#1{((#1-80)/15*2.2)}
-  \draw[black!50] (0,0) -- (0,2.3);
-  \foreach \v in {80,85,90,95} { \draw[black!50] (-0.06,{(\v-80)/15*2.2}) -- (0,{(\v-80)/15*2.2}) node[left, font=\scriptsize, text=ink] {\v}; }
-  \fill[qtc] (0.35,0) rectangle (1.05,{(\res{eworstqt}-80)/15*2.2});
-  \fill[ours] (1.45,0) rectangle (2.15,{(\res{eworstrc6qt}-80)/15*2.2});
-  \draw[ink, dashed, line width=0.6pt] (0,{(90-80)/15*2.2}) -- (2.45,{(90-80)/15*2.2});
-  \node[font=\scriptsize, text=ink, anchor=south east] at (2.5,{(90-80)/15*2.2+0.30}) {target};
-  \node[font=\scriptsize, anchor=south, text=ink] at (0.70,{(\res{eworstqt}-80)/15*2.2}) {\res{eworstqt}};
-  \node[font=\scriptsize, anchor=south, text=ink] at (1.80,{(\res{eworstrc6qt}-80)/15*2.2}) {\res{eworstrc6qt}};
-  \node[font=\footnotesize, anchor=north, text=ink] at (0.70,-0.02) {QT};
-  \node[font=\footnotesize, anchor=north, text=ink] at (1.80,-0.02) {RCQT};
-\end{scope}
+\draw[ink!60, line width=0.6pt] (0.40,-2.75) -- (6.00,-2.75);
+\node[lbl] (kn) at (0.82,-0.74) {known};
+\draw[arr] (kn.south) -- (0.82,-1.37);
+\node[lbl, anchor=north] at (0.82,-2.80) {\sym{t}+1};
+\node[lbl, anchor=north, text=ours] at (3.47,-2.80) {broadcast};
+\node[lbl, anchor=north] at (5.59,-2.80) {\sym{t}+\sym{K}};
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}, draw=ink!60, line width=0.6pt]
+  (0.66,-3.20) -- (5.75,-3.20) node[lbl, midway, below=8pt] {deadline: \sym{K} blocks};
+% ---------------- (b) ----------------
+\fill[panel=pb] (6.60,0) rectangle (12.20,-3.95);
+\node[ttl] at (6.72,-0.12) {(b) Ebb};
+\node[boxL] (v) at (7.95,-1.12)  {value of\\waiting \sym{m}\sub{j}};
+\node[boxR] (d) at (11.10,-1.12) {broadcast\\or wait};
+\node[boxL] (c) at (7.95,-2.55)  {calibrator\\\scalebox{0.92}{$\theta$}\sub{h} per horizon};
+\node[boxR] (t) at (11.10,-2.55) {tip \sym{c}};
+\draw[arr] (v.east) -- node[elbl, above] {cost} (d.west);
+\draw[arr] (d.south) -- node[elbl, right] {\sym{h}} (t.north);
+\draw[arr] (c.east) -- (t.west);
+\draw[arr] (t.south) |- node[elbl, pos=0.75, below] {deadline passed} (7.95,-3.35) -- (c.south);
 \end{tikzpicture}
 \end{document}

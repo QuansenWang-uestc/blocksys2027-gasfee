@@ -1,27 +1,47 @@
-\section{Background and Related Work}\label{sec:related}
+\section{Related Work}\label{sec:related}
 
-\paragraph{EIP-1559 and fee recommendation.}
-EIP-1559 splits the transaction fee into a base fee, which is burned, and a tip, which goes to the block producer~\cite{roughgarden2020tfm}.
-The base fee of the next block follows from the gas used by the current block.
-It rises by up to 12.5\% after a block above the gas target and falls after a block below it.
-Prior work analyses the dynamics of this mechanism~\cite{leonardos2021dynamical} and measures its effect on fees and waiting times~\cite{reijsbergen2021honeymoon,liu2022eip1559}.
-% TRIM-CANDIDATE 1 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
-The market around the tip keeps changing.
-Much activity moved to layer-2 rollups~\cite{thibault2022rollups,blocksys24scal}, which post their data in blobs since the Dencun upgrade~\cite{heimbach2025blob}.
-Specialised builders now produce most blocks and capture extractable value~\cite{daian2020flash,heimbach2023pbs}.
-Werner et al.~\cite{werner2020step} combine a deep-learning price forecaster with a user-specific urgency value to recommend gas prices.
-Other work forecasts fees with recurrent, convolutional or hybrid networks~\cite{butler2023forecast,kallurkar2024cnnlstm}.
-Laurent et al.~\cite{laurent2022optim} search for the minimum fee that is mined with a given probability within a time limit, using a Monte Carlo model whose probabilities are only as valid as the model under drift.
-Empirical studies of public chain data are common at BlockSys~\cite{blocksys24evm,blocksys25tornado,blocksys25forecast}.
-Unlike these works, we do not propose another forecaster.
-We wrap any forecaster so that its tip meets a user-chosen inclusion rate inside each market state, with no distributional assumption on the fee process.
+\paragraph{EIP-1559 dynamics.}
+EIP-1559 replaced first-price gas auctions with a protocol-set base fee and a tip~\cite{buterin2019eip1559}; its incentives and update rule have been analysed and optimised~\cite{roughgarden2020tfm,ferreira2021dynamic,crapis2023optimal}.
+Reijsbergen et al.\ observed that the base fee oscillates between full and nearly empty blocks~\cite{reijsbergen2021honeymoon}, and Leonardos et al.\ explained such behaviour with a dynamical-systems model~\cite{leonardos2021dynamical}.
+Liu et al.\ measured fees and waiting times~\cite{liu2022eip1559}, Zhang and Zhang studied how protocol changes affect waiting time~\cite{zhang2023waiting}, and Azouvi et al.\ showed that block producers can manipulate the base fee~\cite{azouvi2023basefee}.
 
-\paragraph{Online conformal prediction.}
-Split conformal prediction gives finite-sample coverage under exchangeability~\cite{vovk2005alrw,lei2018distribution,romano2019cqr}, which fee data violate.
-Later methods tune the step size online~\cite{zaffran2022agaci,gibbs2024dtaci,bhatnagar2023saocp} or track the score quantile directly~\cite{angelopoulos2023pid,angelopoulos2024decaying}.
-ACI has recently been analysed under delayed feedback~\cite{elhalabi2026delayed}.
-Group-conditional guarantees exist offline~\cite{gibbs2023conditional} and online in the multivalid sense~\cite{bastani2022mvp}.
-We build on quantile tracking with two domain choices: labels mature only after the inclusion horizon, and the groups are disjoint, observable states of the EIP-1559 market.
-% TRIM-CANDIDATE 2 (SUBMIT_CHECKLIST.md item 4): delete the next sentence if the paper overflows
-This structure gives a per-state bound with explicit constants.
-To our knowledge, online conformal methods have not been used for fee recommendation before.
+\paragraph{Fee recommendation and forecasting.}
+Werner et al.\ improved gas-price recommendation before EIP-1559~\cite{werner2020step}, several works forecast fees with machine learning~\cite{butler2023forecast,kallurkar2024cnnlstm}, and commercial services publish quantile base-fee predictions a few blocks ahead and set fee caps from them~\cite{blocknative2026basefee}.
+Laurent et al.\ are closest in spirit: they compute, by Monte Carlo simulation of a fitted model, the lowest gas price that gets a transaction processed within a time limit with a given probability~\cite{laurent2022optim}.
+Neither forecasting nor deadline pricing decides when to broadcast, and the latter's probability statement holds only if the fitted model is right.
+Bai et al.\ jointly choose the broadcast time and the fee of a strategic user who observes the mempool and may bump the fee, against a model of the other users' fees~\cite{bai2025timing}; they time a broadcast within a block interval to enter the next block, whereas Ebb times it across blocks from fee history alone, under a multi-block deadline with a target miss rate.
+
+\paragraph{Deferral and batching.}
+Deferring transactions to off-peak hours saves fees when the peak-to-off-peak gap exceeds the cost of delay~\cite{peakshaving2026}.
+Bar-On and Mansour derive when a rollup should publish batches to the base layer, trading gas price against urgency~\cite{baron2023publishing}, without a deadline with a target miss rate.
+Since EIP-4844, rollups also trade data-posting cost against delay cost when they batch and post blobs: Crapis et al.\ model when a rollup should use blobs or calldata and whether to share blobs~\cite{crapis2023eip4844}, and Huang et al.\ measure the blob market and derive cost-minimising blob batching strategies for rollups~\cite{huang2024blob}.
+Babaioff and Nisan show that EIP-1559 schedules patient bidders near-optimally~\cite{babaioff2025patient}; Ebb is the user-side counterpart that acts patiently within a deadline.
+
+\paragraph{Optimal stopping and online calibration.}
+Choosing when to broadcast is finite-horizon optimal stopping~\cite{ferguson1989secretary}; least-squares Monte Carlo, the standard method for American options, estimates continuation values by regression~\cite{longstaff2001lsm,tsitsiklis2001regression}.
+Adaptive conformal inference and quantile tracking give long-run coverage under arbitrary distribution shift~\cite{vovk2005alrw,gibbs2021aci,angelopoulos2023pid,gibbs2024dtaci}; grouping coverage by a policy-chosen attribute, as our per-horizon calibrators do, is a case of group-conditional (Mondrian or multivalid) calibration~\cite{vovk2005alrw,bastani2022multivalid}.
+All components of Ebb are standard on their own.
+What is new is their combination for this problem: a learned continuation value that plans with horizon-dependent tips, paired with per-horizon calibrators whose miss bound holds for whatever broadcast times the learned part chooses.
+
+\begin{table}[t]
+\centering
+\caption{Positioning against the closest lines of work.}
+\label{tab:position}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Decides when & Plans with & Deadline & Learns from \\
+ & to broadcast & deadline tip & guarantee & fee history \\
+\midrule
+Fee recommenders~\cite{werner2020step} & -- & -- & -- & \checkmark \\
+Fee forecasting~\cite{butler2023forecast,kallurkar2024cnnlstm,blocknative2026basefee} & -- & -- & -- & \checkmark \\
+Mempool timing~\cite{bai2025timing} & \checkmark (in block) & -- & -- & -- \\
+Deadline pricing~\cite{laurent2022optim} & -- & \checkmark & model-based & \checkmark \\
+Off-peak deferral~\cite{peakshaving2026} & \checkmark (hours) & -- & -- & \checkmark \\
+L1 publishing~\cite{baron2023publishing} & \checkmark & -- & -- & -- \\
+Blob posting~\cite{crapis2023eip4844,huang2024blob} & \checkmark (batches) & -- & -- & -- \\
+Online conformal~\cite{gibbs2021aci,angelopoulos2023pid} & -- & -- & coverage only & \checkmark \\
+\textbf{Ebb (ours)} & \checkmark (blocks) & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}

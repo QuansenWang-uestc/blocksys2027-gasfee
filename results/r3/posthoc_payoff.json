@@ -1,0 +1,145 @@
+{
+ "J1": {
+  "first_day": "2023-01-02",
+  "last_day": "2023-12-17",
+  "eth_usd_mean": 1775.902095330269,
+  "eth_usd_min": 1214.0,
+  "eth_usd_max": 2358.72,
+  "imm_cost_gwei": 28.060477071741612,
+  "tip_share_imm_pct": 0.32803015251307277,
+  "threshold": {
+   "gwei_per_gas": 0.18066804650102625,
+   "usd_per_transfer": 0.007261539663968697,
+   "usd_per_mgas": 0.3457876030461285,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "lsm": {
+   "gwei_per_gas": 0.37127376328027817,
+   "usd_per_transfer": 0.014238575787196981,
+   "usd_per_mgas": 0.6780274184379514,
+   "usd_per_transfer_vs_threshold": 0.006977036123228281
+  },
+  "oracle": {
+   "gwei_per_gas": 0.956287852339221,
+   "usd_per_transfer": 0.036686914307928524,
+   "usd_per_mgas": 1.746995919425168,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "delay_blocks_immediate": 3.3335438341801757,
+  "delay_blocks_threshold": 6.670229857246552,
+  "delay_blocks_lsm": 7.273607145737559,
+  "extra_delay_s_lsm": 47.2807597386886,
+  "rank10_transfers_per_day": 1282,
+  "rank10_usd_per_year_vs_imm": 6662.656768103084,
+  "rank10_usd_per_year_vs_thr": 3264.7645131422096,
+  "share_R5_zero": 0.08348294217275587
+ },
+ "J4": {
+  "first_day": "2026-11-18",
+  "last_day": "2026-11-29",
+  "eth_usd_mean": 1687.753236752231,
+  "eth_usd_min": 1623.09,
+  "eth_usd_max": 1777.19,
+  "imm_cost_gwei": 0.33412868217439684,
+  "tip_share_imm_pct": 0.0,
+  "threshold": {
+   "gwei_per_gas": 0.0014166505495345383,
+   "usd_per_transfer": 5.089611156951946e-05,
+   "usd_per_mgas": 0.0024236243604533084,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "lsm": {
+   "gwei_per_gas": 0.012029711253676875,
+   "usd_per_transfer": 0.00042319419533564246,
+   "usd_per_mgas": 0.020152104539792503,
+   "usd_per_transfer_vs_threshold": 0.000372298083766123
+  },
+  "oracle": {
+   "gwei_per_gas": 0.023371698831111603,
+   "usd_per_transfer": 0.0008224969922393731,
+   "usd_per_mgas": 0.03916652343997015,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "delay_blocks_immediate": 1.807384047592817,
+  "delay_blocks_threshold": 6.196141346259777,
+  "delay_blocks_lsm": 6.420141566596893,
+  "extra_delay_s_lsm": 55.35309022804891,
+  "rank10_transfers_per_day": 1613,
+  "rank10_usd_per_year_vs_imm": 249.15346653288282,
+  "rank10_usd_per_year_vs_thr": 219.1886353268861,
+  "share_R5_zero": 0.5982703536410708
+ },
+ "J3": {
+  "first_day": "2023-01-02",
+  "last_day": "2023-12-17",
+  "eth_usd_mean": 1775.902095330269,
+  "eth_usd_min": 1214.0,
+  "eth_usd_max": 2358.72,
+  "imm_cost_gwei": 28.089343249214064,
+  "tip_share_imm_pct": 0.3730265455292725,
+  "threshold": {
+   "gwei_per_gas": 0.20208825891140203,
+   "usd_per_transfer": 0.008067423388817437,
+   "usd_per_mgas": 0.38416301851511614,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "lsm": {
+   "gwei_per_gas": 0.4348187295600319,
+   "usd_per_transfer": 0.016639439195728033,
+   "usd_per_mgas": 0.7923542474156209,
+   "usd_per_transfer_vs_threshold": 0.008572015806910605
+  },
+  "oracle": {
+   "gwei_per_gas": 1.0946168936727747,
+   "usd_per_transfer": 0.041983271548698374,
+   "usd_per_mgas": 1.9992034070808753,
+   "usd_per_transfer_vs_threshold": null
+  },
+  "delay_blocks_immediate": 2.4226119041858216,
+  "delay_blocks_threshold": 5.952330833131704,
+  "delay_blocks_lsm": 6.752501814662473,
+  "extra_delay_s_lsm": 51.95867892571982
+ },
+ "senders": {
+  "2023-11-15": {
+   "transfers_rank1": 2510,
+   "transfers_rank10": 1282,
+   "transfers_rank100": 68,
+   "gaslimit_rank1": 58135000000,
+   "gaslimit_rank10": 3983521000,
+   "gaslimit_rank100": 131200000,
+   "n_senders": 301895,
+   "n_included": 920733
+  },
+  "2024-06-12": {
+   "transfers_rank1": 15151,
+   "transfers_rank10": 1353,
+   "transfers_rank100": 111,
+   "gaslimit_rank1": 9705000000,
+   "gaslimit_rank10": 1863701162,
+   "gaslimit_rank100": 191390635,
+   "n_senders": 342546,
+   "n_included": 949472
+  },
+  "2025-03-12": {
+   "transfers_rank1": 7601,
+   "transfers_rank10": 1869,
+   "transfers_rank100": 120,
+   "gaslimit_rank1": 8005439810,
+   "gaslimit_rank10": 2456209000,
+   "gaslimit_rank100": 168000000,
+   "n_senders": 244242,
+   "n_included": 785012
+  },
+  "2025-10-15": {
+   "transfers_rank1": 4578,
+   "transfers_rank10": 1613,
+   "transfers_rank100": 155,
+   "gaslimit_rank1": 24038000000,
+   "gaslimit_rank10": 1934458188,
+   "gaslimit_rank100": 178500000,
+   "n_senders": 330347,
+   "n_included": 924879
+  }
+ }
+}

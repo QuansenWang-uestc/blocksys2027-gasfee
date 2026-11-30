@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Ebb's cost saving (\%, $K=10$, $\alpha=0.1$) over further baselines, with 95\% paired day-block intervals on held-out data. Dev.\ A, Dev.\ B: development windows (1M blocks each, 2024 and 2025; intervals in Table~S11). The first two rows are pre-specified on H1 and H2; all others are post hoc. Timing rules share Ebb's features, training windows, tip rule and calibrators (miss rates: Table~S8); immediate broadcast with our horizon-$K$ tip approximates deadline pricing~\cite{laurent2022optim} and is not a reimplementation of it. Wallet rows broadcast at once with a fee-history tip and no calibrator (misses at most \res{phW_maxmiss}\%); mempool rows: Table~S10.}
+\label{tab:baselines}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Baseline & Dev.\ A & Dev.\ B & H1 & H2 (indicative) \\
+\midrule
+Immediate (deadline pricing) & \res{dA10_vs_immediate_sav} & \res{dB10_vs_immediate_sav} & \res{J1_vs_immediate_sav} [\res{J1_vs_immediate_lo}, \res{J1_vs_immediate_hi}] & \res{J4_vs_immediate_sav} [\res{J4_vs_immediate_lo}, \res{J4_vs_immediate_hi}] \\
+EMA threshold & \res{dA10_vs_threshold_sav} & \res{dB10_vs_threshold_sav} & \res{J1_vs_threshold_sav} [\res{J1_vs_threshold_lo}, \res{J1_vs_threshold_hi}] & \res{J4_vs_threshold_sav} [\res{J4_vs_threshold_lo}, \res{J4_vs_threshold_hi}] \\
+\midrule
+Step-dependent threshold & \res{phdA_ext_thrstep_vs} & \res{phdB_ext_thrstep_vs} & \res{phH1_ext_thrstep_vs} [\res{phH1_ext_thrstep_lo}, \res{phH1_ext_thrstep_hi}] & \res{phH2_ext_thrstep_vs} [\res{phH2_ext_thrstep_lo}, \res{phH2_ext_thrstep_hi}] \\
+Gas-used rule & \res{phdA_ext_gasrule_vs} & \res{phdB_ext_gasrule_vs} & \res{phH1_ext_gasrule_vs} [\res{phH1_ext_gasrule_lo}, \res{phH1_ext_gasrule_hi}] & \res{phH2_ext_gasrule_vs} [\res{phH2_ext_gasrule_lo}, \res{phH2_ext_gasrule_hi}] \\
+Gas-used + EMA rule & \res{phdA_ext_gasema_vs} & \res{phdB_ext_gasema_vs} & \res{phH1_ext_gasema_vs} [\res{phH1_ext_gasema_lo}, \res{phH1_ext_gasema_hi}] & \res{phH2_ext_gasema_vs} [\res{phH2_ext_gasema_lo}, \res{phH2_ext_gasema_hi}] \\
+LSM, linear regression & \res{phdA_ext_lsmlin_vs} & \res{phdB_ext_lsmlin_vs} & \res{phH1_ext_lsmlin_vs} [\res{phH1_ext_lsmlin_lo}, \res{phH1_ext_lsmlin_hi}] & \res{phH2_ext_lsmlin_vs} [\res{phH2_ext_lsmlin_lo}, \res{phH2_ext_lsmlin_hi}] \\
+Forecast-then-stop & \res{phdA_ext_forecast_vs} & \res{phdB_ext_forecast_vs} & \res{phH1_ext_forecast_vs} [\res{phH1_ext_forecast_lo}, \res{phH1_ext_forecast_hi}] & \res{phH2_ext_forecast_vs} [\res{phH2_ext_forecast_lo}, \res{phH2_ext_forecast_hi}] \\
+\midrule
+Wallet tip, $q=25$ & \res{phWdA_p25_vs} & \res{phWdB_p25_vs} & \res{phWH1_p25_vs} [\res{phWH1_p25_lo}, \res{phWH1_p25_hi}] & \res{phWH2_p25_vs} [\res{phWH2_p25_lo}, \res{phWH2_p25_hi}] \\
+Wallet tip, $q=50$ & \res{phWdA_p50_vs} & \res{phWdB_p50_vs} & \res{phWH1_p50_vs} [\res{phWH1_p50_lo}, \res{phWH1_p50_hi}] & \res{phWH2_p50_vs} [\res{phWH2_p50_lo}, \res{phWH2_p50_hi}] \\
+\midrule
+Limit order + bump & \res{phBdA_limit_vs} & \res{phBdB_limit_vs} & \res{phBH1_limit_vs} [\res{phBH1_limit_lo}, \res{phBH1_limit_hi}] & \res{phBH2_limit_vs} [\res{phBH2_limit_lo}, \res{phBH2_limit_hi}] \\
+Low tip + bump (RBF) & \res{phBdA_rbf_vs} & \res{phBdB_rbf_vs} & \res{phBH1_rbf_vs} [\res{phBH1_rbf_lo}, \res{phBH1_rbf_hi}] & \res{phBH2_rbf_vs} [\res{phBH2_rbf_lo}, \res{phBH2_rbf_hi}] \\
+\bottomrule
+\end{tabular}
+\end{table}

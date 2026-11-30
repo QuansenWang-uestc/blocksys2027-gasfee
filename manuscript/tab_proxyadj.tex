@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Post hoc, H1 ($K=10$): deadline-miss rates (\%) after the proxy correction, as a range over the two Dumpster inclusion curves (transactions ever included / all transactions), and the share of proxy inclusions with a tip within 10\% above the threshold (\%, in parentheses). Under the proxy itself, every policy misses $\alpha$. The rows $\alpha=0.1$ and $0.05$ are the runs J1 and J3.}
+\label{tab:proxyadj}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\alpha$ & Immediate & Threshold rule & \textbf{Ebb} \\
+\midrule
+0.1 & \res{phJ1_imm_adj_ever}--\res{phJ1_imm_adj_all} (\res{phJ1_imm_margin}) & \res{phJ1_thr_adj_ever}--\res{phJ1_thr_adj_all} (\res{phJ1_thr_margin}) & \res{phJ1_lsm_adj_ever}--\res{phJ1_lsm_adj_all} (\res{phJ1_lsm_margin}) \\
+0.05 & \res{phJ3_imm_adj_ever}--\res{phJ3_imm_adj_all} (\res{phJ3_imm_margin}) & \res{phJ3_thr_adj_ever}--\res{phJ3_thr_adj_all} (\res{phJ3_thr_margin}) & \res{phJ3_lsm_adj_ever}--\res{phJ3_lsm_adj_all} (\res{phJ3_lsm_margin}) \\
+0.01 & \res{phH1a01_imm_adj_ever}--\res{phH1a01_imm_adj_all} (\res{phH1a01_imm_margin}) & \res{phH1a01_thr_adj_ever}--\res{phH1a01_thr_adj_all} (\res{phH1a01_thr_margin}) & \res{phH1a01_lsm_adj_ever}--\res{phH1a01_lsm_adj_all} (\res{phH1a01_lsm_margin}) \\
+\bottomrule
+\end{tabular}
+\end{table}
